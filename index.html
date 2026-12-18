@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#ffd23f;--ink:#161412;--acc:#ff3d7f;--card:#fff;--soft:#0000001a}
+:root{color-scheme:light;--bg:#1b1916;--ink:#161412;--acc:#ff3d7f;--card:#fff;--soft:#0000001a;--paper:#fbfaf7}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh;transition:background-color 1.2s ease}
+body{margin:0;background:var(--bg) radial-gradient(#ffffff0d 1px,transparent 1.5px) 0 0/14px 14px;color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2{font-family:"Archivo Black",sans-serif;font-weight:400;line-height:1.02;margin:0}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -19,19 +19,31 @@ button,input{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-#shape{position:fixed;left:50%;top:56%;width:min(150vw,820px);transform:translate(-50%,-50%);z-index:0;pointer-events:none;overflow:visible}
-#shape #live{fill:#ffffff55;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
-#shape #ghost{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:2 4;opacity:.5}
-#shape .ring{fill:none;stroke:#0000000f}
-#shape.pulse #live{animation:pulse .9s ease}
-@keyframes pulse{30%{fill:#ffffffaa;stroke-width:3}}
-main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
+#poster{position:fixed;left:0;right:0;top:0;height:42vh;z-index:0;overflow:hidden;transition:height .9s cubic-bezier(.6,0,.2,1)}
+body.done #poster{height:100vh}
+.pc{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));transition:left .9s cubic-bezier(.6,0,.2,1),top .9s cubic-bezier(.6,0,.2,1)}
+.pc.new{animation:slap .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes slap{from{transform:translate(-50%,-50%) rotate(calc(var(--r) * 3)) scale(1.9);opacity:0;filter:drop-shadow(0 30px 20px #0008)}}
+.pc .cv{width:var(--s,84px);height:var(--s,84px);border-radius:4px;box-shadow:0 8px 16px #0006}
+.pc.cover::after{content:"";position:absolute;left:50%;top:-8px;width:44px;height:16px;transform:translateX(-50%) rotate(-4deg);background:#fff9;box-shadow:0 1px 2px #0003}
+.pc.stk{padding:9px 16px;border-radius:999px;font:400 clamp(14px,3.6vw,19px)/1 "Archivo Black",sans-serif;white-space:nowrap;box-shadow:0 6px 12px #0005;border:3px solid #fff}
+.pc.stamp{padding:8px 14px;border:4px solid var(--acc);color:var(--acc);font:400 clamp(18px,5vw,26px)/1 "Archivo Black",sans-serif;text-transform:uppercase;background:#1b1916cc;white-space:nowrap}
+.pc.stamp.old{opacity:.5;text-decoration:line-through;text-decoration-thickness:4px}
+.pc .badge{position:absolute;right:-10px;top:-10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font:400 16px "Archivo Black";border:3px solid #fff}
+.pc.dead .cv{filter:grayscale(1) brightness(.55)}
+.pc.dead .badge{background:#161412}
+.pc.circled::before{content:"";position:absolute;inset:-12px;border:3px solid var(--acc);border-radius:50% 46% 52% 44%;transform:rotate(-8deg);z-index:1}
+main{position:relative;z-index:1;max-width:560px;margin:38vh auto 0;padding:18px 16px 36px;min-height:62vh;display:flex;flex-direction:column;background:var(--paper);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px #0006}
+body.intro main{margin-top:0;min-height:100vh;background:none;box-shadow:none;color:#fff}
+body.done main{position:fixed;left:0;right:0;bottom:0;margin:0 auto;min-height:0;padding:14px 16px 18px}
 .pop{animation:pop .42s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes pop{from{opacity:0;transform:scale(.9) translateY(12px)}}
-.go{min-height:54px;padding:14px 28px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px;cursor:pointer;box-shadow:0 5px 0 #0004}
+.go{min-height:56px;padding:14px 30px;border:3px solid var(--ink);border-radius:18px;background:var(--ink);color:#fff;font-family:"Archivo Black",sans-serif;font-size:19px;cursor:pointer;box-shadow:5px 5px 0 #0005}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 #0004}
 .alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.hero h1{font-size:clamp(64px,20vw,120px);margin:12vh 0 26px}
+.hero h1{font-size:clamp(80px,26vw,150px);margin:18vh 0 10px;color:#fff;transform:rotate(-4deg)}
+.hero p{color:#fffc;font-size:18px;margin:0 0 30px}
+.hero .go{background:var(--acc);color:#fff}
 .cv{position:relative;flex:none;border-radius:10px;overflow:hidden;color:#fff;font-family:"Archivo Black",sans-serif;line-height:.95;box-shadow:0 3px 0 #0002;background:#0003}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cv .t{position:absolute;left:8%;right:8%;bottom:8%;font-size:var(--fs);overflow-wrap:anywhere}
@@ -40,17 +52,19 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px
 .beats i.mini{flex:.6;border-radius:50%;height:6px}
 .beats i.on{background:var(--ink)}.beats i.now{background:var(--acc)}
 .ask h2{font-size:clamp(28px,8vw,42px);margin-bottom:16px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pair.q3{grid-template-columns:1fr 1fr 1fr}
-.pair button{aspect-ratio:1;border:0;border-radius:22px;background:var(--card);font-family:"Archivo Black",sans-serif;font-size:clamp(19px,5vw,26px);line-height:1.05;cursor:pointer;box-shadow:0 6px 0 #0003;transition:.15s;padding:10px}
-.pair.q3 button{aspect-ratio:3/4;font-size:clamp(15px,4.2vw,21px)}
-.pair button:nth-child(2){background:var(--ink);color:var(--card)}
-.pair button:hover{transform:rotate(-2deg) scale(1.03)}
-.pair button.picked{background:var(--acc);color:#fff;transform:scale(1.08) rotate(-3deg)}
-.label{background:var(--card);border-radius:24px;padding:26px 20px;box-shadow:0 6px 0 #0003;text-align:center;margin-top:10vh}
+.pair{display:grid;gap:10px}
+
+.pair button{min-height:62px;border:3px solid var(--ink);border-radius:18px;background:var(--b,#fff);font-family:"Archivo Black",sans-serif;font-size:clamp(18px,5vw,22px);line-height:1.1;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s;padding:12px 18px;text-align:left}
+
+.pair button:nth-child(1){--b:#ffd23f}.pair button:nth-child(2){--b:#9fd3ff}.pair button:nth-child(3){--b:#a8ecb8}
+.pair button:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.pair button:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.pair button.picked{background:var(--acc);color:#fff;transform:translate(4px,4px) rotate(-1deg);box-shadow:1px 1px 0 var(--ink)}
+.label{text-align:center;margin-top:4vh}
+.label small{font-weight:700;opacity:.55}
 .label h2{font-size:clamp(30px,9vw,46px)}
 .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
-.ask input{width:100%;padding:15px 18px;border:0;border-radius:16px;background:var(--card);font-size:18px;box-shadow:0 5px 0 #0003}
+.ask input{width:100%;padding:15px 18px;border:3px solid var(--ink);border-radius:16px;background:var(--card);font-size:18px;box-shadow:4px 4px 0 var(--ink)}
 .ask input:focus{outline:3px solid var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 .grid button,.kmk button,.odd button{border:0;background:none;padding:0;text-align:left;cursor:pointer;transition:.15s;position:relative}
@@ -60,11 +74,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px
 .grid span{display:block;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid .free .cv{background:repeating-linear-gradient(45deg,#0001 0 8px,transparent 8px 16px);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 </style>
-<svg id="shape" viewBox="-110 -110 220 220" aria-hidden="true">
-<polygon class="ring" points="0,-92 87.5,-28.4 54.1,74.4 -54.1,74.4 -87.5,-28.4"/>
-<polygon class="ring" points="0,-46 43.7,-14.2 27,37.2 -27,37.2 -43.7,-14.2"/>
-<polygon id="ghost" points=""/><polygon id="live" points="0,-46 43.7,-14.2 27,37.2 -27,37.2 -43.7,-14.2"/>
-</svg>
+<div id="poster" aria-label="Your poster"></div>
 <main id="app"><div class="hero"><h1>Jinx</h1></div></main>
 
 <style>
@@ -74,7 +84,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px
 .kmk .col{transition:.25s}
 .kmk .col.k0 .cv{transform:rotate(-4deg)}.kmk .col.k1 .cv{box-shadow:0 0 0 4px var(--acc)}.kmk .col.k2 .cv{filter:grayscale(1) brightness(.6);transform:rotate(6deg)}
 .fmk{display:grid;gap:6px;margin-top:8px}
-.fmk button{position:relative;overflow:hidden;min-height:44px;border:0;border-radius:12px;background:var(--card);font-weight:700;cursor:pointer;box-shadow:0 3px 0 #0003}
+.fmk button{position:relative;overflow:hidden;min-height:44px;border:2.5px solid var(--ink);border-radius:12px;background:var(--card);font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
 .fmk button.on{background:var(--ink);color:#fff}
 .fmk button:disabled{cursor:default}
 .fmk .bar{position:absolute;left:0;top:0;bottom:0;background:#0000001f;animation:grow2 .8s ease both}
@@ -87,7 +97,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px
 .odd .pct span{width:100%;background:#000a;transition:height .8s ease;animation:grow .8s ease both}
 @keyframes grow{from{height:0}}
 .odd .pct em{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-family:"Archivo Black";font-size:28px;font-style:normal}
-.reveal{position:fixed;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;cursor:pointer;animation:fade .2s both}
+.reveal{position:fixed;inset:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;cursor:pointer;animation:fade .2s both}
 .reveal.out{opacity:0;transition:opacity .25s}
 @keyframes fade{from{opacity:0}}
 .reveal .big{width:min(200px,50vw);height:min(200px,50vw);border-radius:18px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -104,6 +114,8 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px
 .fan .cv{width:58px;height:58px;margin-left:-14px;border:2px solid #fff}
 .fan .cv:first-child{margin-left:0;transform:rotate(-8deg)}.fan .cv:last-child{transform:rotate(8deg)}
 .end{text-align:center}
+.end .now{font-size:clamp(24px,7vw,34px)}
+.end .rowc{margin:10px 0 4px}
 .final{width:min(340px,86vw);display:block;margin:0 auto}
 .final text{font:700 11px "Inter Tight",sans-serif;fill:var(--ink)}
 .final .me{fill:#ff3d7f55;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;animation:pop .8s .2s both;transform-origin:center}
@@ -221,7 +233,7 @@ function fresh(){
   const beats=['song','q','kmk','film','q','q','odd','song','q','kmk','film','q'];
   let qn=0,sn=0,fn=0,kn=0;
   const rounds=beats.map(b=>b==='q'?{k:'q',i:rest[qn++]}:b==='song'?{k:'song',t:sp[sn++]}:b==='film'?{k:'film',t:fp[fn++]}:b==='kmk'?{k:'kmk',items:kmkPool.slice(kn*3,(kn++ +1)*3)}:{k:'odd',i:od[0]});
-  return{scr:'intro',quiz,d:0,v:{S:.5,W:.5,T:.5,K:.5,Q:.5},base:null,rounds,pi:0,picks:[],q:'',label:''};
+  return{scr:'intro',quiz,d:0,v:{S:.5,W:.5,T:.5,K:.5,Q:.5},base:null,rounds,pi:0,picks:[],q:'',label:'',pieces:[]};
 }
 function bump(t,s){S.v[t]=Math.max(.1,Math.min(1,S.v[t]+s*.17))}
 function makeLabel(v){
@@ -231,31 +243,38 @@ function makeLabel(v){
 }
 const R=()=>S.rounds[S.pi];
 
-/* ---------- background shape: always visible, morphs after every answer ---------- */
-const bgS=document.getElementById('shape'),poly=bgS.querySelector('#live'),ghost=bgS.querySelector('#ghost');
-let shown={S:.5,W:.5,T:.5,K:.5,Q:.5},anim=null;
-const pts=v=>TR.map((t,i)=>{const a=(i*72-90)*Math.PI/180,r=v[t]*92;return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)}).join(' ');
-function morph(){
-  if(!S)return;
-  const from={...shown},to={...S.v},t0=performance.now();
-  cancelAnimationFrame(anim);
-  (function f(t){const k=Math.min(1,(t-t0)/900),e=k<1?1-Math.pow(2,-10*k)*Math.cos(k*7):1;
-    TR.forEach(x=>shown[x]=from[x]+(to[x]-from[x])*e);poly.setAttribute('points',pts(shown));
-    if(k<1)anim=requestAnimationFrame(f)})(t0);
-  ghost.setAttribute('points',S.base?pts(S.base):'');
-  const top=TR.slice().sort((a,b)=>S.v[b]-S.v[a])[0];
-  document.body.style.setProperty('--bg',S.scr==='intro'?'#ffd23f':HUE[top]);
-  bgS.classList.remove('pulse');void bgS.offsetWidth;bgS.classList.add('pulse');
+/* ---------- the poster: every answer lands on it ---------- */
+const poster=document.getElementById('poster');
+const COLS=['#ffd23f','#ff3d7f','#9fd3ff','#a8ecb8','#cbb8ff','#ff8a3d'];
+const SLOTS=[[18,30],[50,22],[82,30],[30,68],[70,66],[10,72],[90,70],[50,52],[24,14],[76,14],[40,86],[62,86],[8,40],[92,44],[34,42],[66,40],[50,80],[16,88],[84,88]];
+function piece(p,isNew){
+  const el=document.createElement('div');
+  el.className='pc '+p.type+(p.extra?' '+p.extra:'')+(isNew?' new':'');
+  el.style.setProperty('--r',p.r+'deg');
+  const [x,y]=SLOTS[p.slot%SLOTS.length];
+  el.style.left=x+'%';el.style.top=(document.body.classList.contains('done')?8+y*.8:y)+'%';
+  if(p.type==='cover')el.innerHTML=cover(p.item,null)+(p.badge?`<span class="badge">${p.badge}</span>`:''),el.style.setProperty('--s',p.s+'px');
+  else{el.textContent=p.text;if(p.type==='stk')el.style.background=p.c}
+  return el;
 }
+function add(p){
+  p.r=p.r??Math.round((Math.random()-.5)*(p.type==='stamp'?10:18));
+  p.slot=p.slot??S.pieces.length+(S.pieces.length>7?1:0);
+  S.pieces.push(p);
+  const el=piece(p,true);poster.appendChild(el);
+  if(p.type==='cover'&&!p.item.art)artFor(p.item.t).then(()=>{if(ART[fold(p.item.t)]){const c=el.querySelector('.cv');if(c&&!c.querySelector('img'))c.outerHTML=cover(p.item)}});
+}
+function drawPoster(){poster.innerHTML='';(S?.pieces||[]).forEach(p=>poster.appendChild(piece(p,false)))}
+function morph(){document.body.classList.toggle('intro',S.scr==='intro');document.body.classList.toggle('done',S.scr==='end')}
 
 /* ---------- screens ---------- */
 function beats(){return `<div class="beats">${S.rounds.map((r,i)=>`<i class="${i<S.pi?'on':i===S.pi?'now':''} ${r.k==='kmk'||r.k==='odd'?'mini':''}"></i>`).join('')}</div>`}
 function qButtons(qi,act){const q=QS[qi];return `<h2>${esc(q[1])}</h2><div class="pair q${q[2].length}">${q[2].map((o,i)=>`<button data-a="${act}" data-i="${i}">${esc(o[0])}</button>`).join('')}</div>`}
 function render(){
   const sc=S.scr;
-  if(sc==='intro')app.innerHTML=`<div class="hero pop"><h1>Jinx</h1><button class="go" data-a="start">Play</button></div>`;
+  if(sc==='intro')app.innerHTML=`<div class="hero pop"><h1>Jinx</h1><p>Answer fast. Make a poster. Find your people.</p><button class="go" data-a="start">Play</button></div>`;
   else if(sc==='duel')app.innerHTML=`<div class="ask pop" style="margin-top:6vh">${qButtons(S.quiz[S.d],'duel')}</div>`;
-  else if(sc==='label')app.innerHTML=`<div class="label pop"><h2>${esc(S.label)}</h2></div><div class="btns"><button class="go" data-a="begin">Go</button></div>`;
+  else if(sc==='label')app.innerHTML=`<div class="label pop"><small>so far you're an</small><h2>${esc(S.label)}</h2></div><div class="btns"><button class="go" data-a="begin">Go</button></div>`;
   else if(sc==='ask'){
     const r=R();
     if(r.k==='q')app.innerHTML=`${beats()}<div class="ask pop">${qButtons(r.i,'quirk')}</div>`;
@@ -294,7 +313,7 @@ function kmkDone(){
   const same=r.as.every((j,i)=>split[i].indexOf(Math.max(...split[i]))===j);
   if(same){const h=document.querySelector('.mini h2');h.textContent='Jinx!';h.classList.add('jinx')}
   S.picks.push({item:{t:r.items[r.as.indexOf(1)],by:'',kind:'mk'},n:same?400:80});
-  setTimeout(()=>{busy=false;next()},2600);
+  setTimeout(()=>{busy=false;add({type:'cover',item:catFind(r.items[r.as.indexOf(1)]),s:80,badge:'♥'});add({type:'cover',item:catFind(r.items[r.as.indexOf(2)]),s:58,badge:'✕',extra:'dead'});next()},2600);
 }
 
 /* odd one out: no right answer, just how you see it */
@@ -309,8 +328,7 @@ function oddPick(i){
   if(i!==common)bump('Q',1);else bump('Q',-.4);
   document.querySelectorAll('.odd button').forEach((b,j)=>{b.disabled=true;b.classList.toggle('mine',j===i);b.insertAdjacentHTML('beforeend',`<div class="pct"><span style="height:${pct[j]}%"></span><em>${pct[j]}%</em></div>`)});
   S.picks.push({item:{t:items[i],by:'',kind:'odd'},n:pct[i]*10});
-  morph();
-  setTimeout(()=>{busy=false;next()},2200);
+  setTimeout(()=>{busy=false;add({type:'cover',item:catFind(items[i]),s:74,extra:'circled'});next()},2200);
 }
 
 /* search for songs/films */
@@ -345,7 +363,6 @@ function reveal(it,pct){
   if(busy)return;busy=true;
   const isQ=pct!=null,n=isQ?pct*10:crowd(it,S.pi);S.picks.push({item:it,n});
   if(!isQ)bump('Q',n<15?.6:n>=100?-.3:.1);
-  morph();
   const match=!isQ&&n<60?STR.find(s=>s.some(t=>fold(t)===fold(it.t))):null;
   const on=isQ?pct:n===0?0:Math.min(99,Math.max(1,Math.round(n/10)));
   const ov=document.createElement('div');ov.className='reveal';ov.setAttribute('role','status');
@@ -360,7 +377,7 @@ function reveal(it,pct){
     const lit=Math.round(on*e);dots.forEach((d,i)=>{if(i>0)d.classList.toggle('on',i<lit)});
     if(k<1)requestAnimationFrame(tick)})(t0);
   let gone=false;
-  const finish=()=>{if(gone)return;gone=true;clearTimeout(auto);ov.classList.add('out');setTimeout(()=>{ov.remove();busy=false;next()},250)};
+  const finish=()=>{if(gone)return;gone=true;clearTimeout(auto);ov.classList.add('out');setTimeout(()=>{ov.remove();busy=false;add(isQ?{type:'stk',text:it.t,c:COLS[S.pieces.length%COLS.length]}:{type:'cover',item:it,s:n<15?96:n<60?84:70,badge:n<15?'✦':''});next()},250)};
   const auto=setTimeout(finish,isQ?1500:match?2800:2000);
   ov.addEventListener('click',finish);
 }
@@ -370,23 +387,14 @@ function end(){
   const titles=S.picks.map(p=>fold(p.item.t));
   let best=STR[0],bn=-1;STR.forEach(s=>{const k=s.filter(t=>titles.includes(fold(t))).length;if(k>bn){bn=k;best=s}});
   const shared=new Set(best.filter(t=>titles.includes(fold(t))).map(fold));
-  const media=S.picks.filter(p=>p.item.kind==='song'||p.item.kind==='film');
-  const theirs=()=>best.map(t=>cover(catFind(t),44).replace('class="cv"',`class="cv${shared.has(fold(t))?' match':''}"`)).join('');
-  const sv={};TR.forEach(t=>sv[t]=.25+(hash(best.join()+t)%70)/100);
   const now=makeLabel(S.v);
-  app.innerHTML=`<div class="end pop">
-   <svg class="final" viewBox="-130 -125 260 245" aria-label="Your shape compared with where you started">
-    ${[1,.66,.33].map(k=>`<polygon points="${pts({S:k,W:k,T:k,K:k,Q:k})}" fill="none" stroke="#0002"/>`).join('')}
-    <polygon points="${pts(sv)}" fill="#0000000d" stroke="#0004" stroke-dasharray="4 4"/>
-    <polygon points="${pts(S.base)}" fill="none" stroke="#161412" stroke-width="2" stroke-dasharray="2 5"/>
-    <polygon class="me" points="${pts(S.v)}"/>
-    ${TR.map((t,i)=>{const a=(i*72-90)*Math.PI/180;return `<text x="${(112*Math.cos(a)).toFixed(0)}" y="${(112*Math.sin(a)+4).toFixed(0)}" text-anchor="middle">${TNAME[t]}</text>`}).join('')}
-   </svg>
-   <h2 class="strike">${esc(S.label)}</h2><h2 class="now">${esc(now)}</h2>
-   <div class="rowc">${media.map(p=>`<div>${cover(p.item,p.n<15?60:p.n<60?50:42).replace('class="cv"',`class="cv${shared.has(fold(p.item.t))?' match':''}"`)}</div>`).join('')}</div>
-   <div class="vs">${face('you')}<span>${bn>0?'='.repeat(bn):'≠'}</span>${face(best.join())}</div>
+  if(!S.endDone){S.endDone=1;S.pieces.forEach(p=>{if(p.type==='stamp')p.extra='old'});S.pieces.push({type:'stamp',text:now,slot:16,r:4})}
+  drawPoster();
+  const theirs=()=>best.map(t=>cover(catFind(t),40).replace('class="cv"',`class="cv${shared.has(fold(t))?' match':''}"`)).join('');
+  app.innerHTML=`<div class="end pop"><h2 class="now">${esc(now)}</h2>
+   <div class="vs" style="margin-top:8px">${face('you')}<span>${bn>0?'='.repeat(bn):'≠'}</span>${face(best.join())}</div>
    <div class="rowc" id="theirs">${theirs()}</div>
-   <div class="btns"><button class="go" data-a="share">Share</button><button class="go alt" data-a="again">Again</button></div><div id="msg"></div></div>`;
+   <div class="btns" style="margin-top:12px"><button class="go" data-a="share">Share</button><button class="go alt" data-a="again">Again</button></div><div id="msg"></div></div>`;
   Promise.all(best.map(t=>artFor(t))).then(()=>{const th=document.getElementById('theirs');if(th)th.innerHTML=theirs()});
 }
 
@@ -395,16 +403,16 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;s
 document.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter'){e.preventDefault();document.querySelector('#grid button')?.click()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
-  if(a==='start'){S=fresh();S.scr='duel';render()}
-  else if(a==='duel'){b.classList.add('picked');const q=QS[S.quiz[S.d]];bump(q[0],q[2][+b.dataset.i][2]);morph();
-    setTimeout(()=>{if(++S.d<S.quiz.length)render();else{S.base={...S.v};S.label=makeLabel(S.v);S.scr='label';render()}},300)}
+  if(a==='start'){S=fresh();poster.innerHTML='';S.scr='duel';render()}
+  else if(a==='duel'){b.classList.add('picked');const q=QS[S.quiz[S.d]];bump(q[0],q[2][+b.dataset.i][2]);add({type:'stk',text:q[2][+b.dataset.i][0],c:COLS[S.d%COLS.length]});
+    setTimeout(()=>{if(++S.d<S.quiz.length)render();else{S.base={...S.v};S.label=makeLabel(S.v);add({type:'stamp',text:S.label,slot:7,r:-6});S.scr='label';render()}},300)}
   else if(a==='begin'){S.scr='ask';S.pi=0;S.picks=[];S.q='';render()}
   else if(a==='quirk'){if(busy)return;b.classList.add('picked');const q=QS[R().i],o=q[2][+b.dataset.i];bump(q[0],o[2]);setTimeout(()=>reveal({t:o[0],by:'',kind:'q'},o[1]),180)}
   else if(a==='pick')reveal(results[+b.dataset.i]);
   else if(a==='custom')reveal({t:S.q.trim(),by:'',kind:R().k,custom:true});
   else if(a==='kmk')kmkSet(+b.dataset.i,+b.dataset.j);
   else if(a==='odd'){if(!busy)oddPick(+b.dataset.i)}
-  else if(a==='again'){S=fresh();render()}
+  else if(a==='again'){S=fresh();poster.innerHTML='';render()}
   else if(a==='share'){
     const line='JINX '+TR.map(t=>S.v[t]>.75?'▲':S.v[t]<.35?'▼':'■').join('')+' '+makeLabel(S.v);
     const m=document.getElementById('msg');m.textContent=line;
@@ -413,7 +421,7 @@ document.addEventListener('click',e=>{
 });
 
 /* boot, keeping progress across reloads */
-const start=d=>{S=d&&d.scr&&d.v?d:fresh();if(S.scr==='ask'&&S.picks.length!==S.pi&&['song','film','q'].includes(R()?.k))S.pi=Math.min(S.picks.length,S.rounds.length-1);render()};
+const start=d=>{S=d&&d.scr&&d.pieces?d:fresh();drawPoster();if(S.scr==='ask'&&S.picks.length!==S.pi&&['song','film','q'].includes(R()?.k))S.pi=Math.min(S.picks.length,S.rounds.length-1);render()};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
