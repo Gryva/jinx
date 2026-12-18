@@ -69,16 +69,18 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px
 
 <style>
 .mini h2{text-align:center}
-.kmkw{font-size:clamp(44px,13vw,72px)!important;color:var(--acc);min-height:1em}
-.kmkw.jinx{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
-.kmk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.kmk button:not([disabled]):hover .cv{transform:translateY(-6px) rotate(-3deg)}
-.kmk button em{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font-style:normal;font-weight:700;font-size:13px;padding:3px 8px;border-radius:99px}
-.kmk button.k0 .cv{transform:rotate(-4deg)}.kmk button.k1 .cv{box-shadow:0 0 0 4px var(--acc)}.kmk button.k2 .cv{filter:grayscale(1) brightness(.6);transform:rotate(8deg) translateY(10px)}
-.split{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:6px;animation:pop .4s both}
-.split span{display:grid;place-items:center;background:#0002;font-size:11px;font-weight:700}
-.split span.me{background:var(--ink);color:#fff}
-.split i{font-style:normal}
+.mini h2.jinx{color:var(--acc);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.kmk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kmk .col{transition:.25s}
+.kmk .col.k0 .cv{transform:rotate(-4deg)}.kmk .col.k1 .cv{box-shadow:0 0 0 4px var(--acc)}.kmk .col.k2 .cv{filter:grayscale(1) brightness(.6);transform:rotate(6deg)}
+.fmk{display:grid;gap:6px;margin-top:8px}
+.fmk button{position:relative;overflow:hidden;min-height:44px;border:0;border-radius:12px;background:var(--card);font-weight:700;cursor:pointer;box-shadow:0 3px 0 #0003}
+.fmk button.on{background:var(--ink);color:#fff}
+.fmk button:disabled{cursor:default}
+.fmk .bar{position:absolute;left:0;top:0;bottom:0;background:#0000001f;animation:grow2 .8s ease both}
+.fmk button.on .bar{background:#ffffff33}
+@keyframes grow2{from{width:0}}
+.fmk em{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;opacity:.7}
 .odd{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .odd button.mine .cv{box-shadow:0 0 0 4px var(--acc)}
 .odd .pct{position:absolute;inset:0 0 auto 0;aspect-ratio:1;display:flex;align-items:flex-end;border-radius:10px;overflow:hidden;pointer-events:none}
@@ -206,7 +208,7 @@ const HI={S:['Loud','Party Animal'],W:['Soft-hearted','Golden Retriever'],T:['Or
 const LO={S:['Quiet','Hermit'],W:['Blunt','Critic'],T:['Chaotic','Gremlin'],K:['Overthinking','Overthinker'],Q:['Practical','Realist']};
 /* odd one out: [items, index most people pick] */
 const ODD=[[['Pulp Fiction','Forrest Gump','The Shawshank Redemption','Parasite'],3],[['Shrek','Toy Story','Up','Stalker'],3],[['Get Lucky','Touch','Computer Love','Hurt'],3],[['Creep','Everything In Its Right Place','505','Do I Wanna Know?'],2],[['Interstellar','Inception','The Dark Knight','Amélie'],3],[['Jolene','Dancing Queen','Dreams','Archangel'],3],[['Spirited Away','Princess Mononoke','Coco','Oldboy'],3],[['Kuća pored mora','Balkan','Ena','Blinding Lights'],3]];
-const KMKW=['Kiss','Marry','Kill'];
+const KMKW=['Fuck','Marry','Kill'];
 
 /* ---------- state ---------- */
 let S,qid=0,deb=null,results=[],busy=false;
@@ -268,27 +270,31 @@ function render(){
   morph();
 }
 
-/* Kiss / Marry / Kill */
+/* Fuck / Marry / Kill: three covers, three buttons under each, each choice used once */
 function kmk(){
-  const r=R();r.done=r.done||[];
-  const step=r.done.length,word=KMKW[step]||'';
-  app.innerHTML=`${beats()}<div class="ask mini pop"><h2 class="kmkw" id="kw">${word}</h2>
-   <div class="kmk">${r.items.map((t,i)=>{const d=r.done.indexOf(i);return `<button data-a="kmk" data-i="${i}" ${d>-1?'disabled':''} class="${d>-1?'k'+d:''}">${cover(catFind(t))}<b>${esc(t)}</b>${d>-1?`<em>${KMKW[d]}</em>`:''}</button>`}).join('')}</div></div>`;
+  const r=R();r.as=r.as||[null,null,null];
+  app.innerHTML=`${beats()}<div class="ask mini pop"><h2>Fuck, marry, kill</h2>
+   <div class="kmk">${r.items.map((t,i)=>`<div class="col ${r.as[i]!=null?'k'+r.as[i]:''}">${cover(catFind(t))}<b>${esc(t)}</b>
+     <div class="fmk">${KMKW.map((w,j)=>`<button data-a="kmk" data-i="${i}" data-j="${j}" class="${r.as[i]===j?'on':''}" aria-pressed="${r.as[i]===j}">${w}</button>`).join('')}</div></div>`).join('')}</div></div>`;
   r.items.forEach(t=>artFor(t).then(()=>{if(S.scr==='ask'&&R()===r&&!busy)refreshCovers()}));
 }
-function refreshCovers(){document.querySelectorAll('.kmk button,.odd button').forEach(b=>{const t=b.querySelector('b')?.textContent;const c=catFind(t);const old=b.querySelector('.cv');if(c&&old&&!old.querySelector('img')&&ART[fold(t)]){old.outerHTML=cover(c)}})}
+function refreshCovers(){document.querySelectorAll('.kmk .col,.odd button').forEach(b=>{const t=b.querySelector('b')?.textContent;const c=catFind(t);const old=b.querySelector('.cv');if(c&&old&&!old.querySelector('img')&&ART[fold(t)]){old.outerHTML=cover(c)}})}
+function kmkSet(i,j){
+  const r=R();if(busy)return;
+  const k=r.as.indexOf(j);if(k>-1&&k!==i)r.as[k]=null;
+  r.as[i]=r.as[i]===j?null:j;
+  kmk();
+  if(r.as.every(x=>x!=null))kmkDone();
+}
 function kmkDone(){
-  const r=R(),split=r.items.map(t=>{const h=hash(t);const a=20+h%50,b=10+(h>>4)%(80-a);return [a,b,100-a-b]});
-  busy=true;
-  const box=document.querySelector('.kmk');
-  box.querySelectorAll('button').forEach((b,i)=>{const s=split[i],mine=r.done.indexOf(i);
-    b.insertAdjacentHTML('beforeend',`<div class="split">${s.map((p,j)=>`<span class="${j===mine?'me':''}" style="flex:${p}"><i>${KMKW[j][0]}</i></span>`).join('')}</div>`)});
-  const same=r.done.every((d,j)=>{const s=split[d];return s.indexOf(Math.max(...s))===j});
-  bump('W',r.done[2]===undefined?0:0);
-  document.getElementById('kw').textContent=same?'Jinx!':'';
-  if(same)document.getElementById('kw').classList.add('jinx');
-  S.picks.push({item:{t:catFind(r.items[r.done[1]]).t,by:'',kind:'mk'},n:same?400:80});
-  setTimeout(()=>{busy=false;next()},2400);
+  const r=R();busy=true;
+  const split=r.items.map(t=>{const h=hash(t);const a=20+h%50,b=10+(h>>4)%(80-a);return [a,b,100-a-b]});
+  document.querySelectorAll('.kmk .col').forEach((c,i)=>{const s=split[i];
+    c.querySelectorAll('.fmk button').forEach((b,j)=>{b.disabled=true;b.insertAdjacentHTML('beforeend',`<span class="bar" style="width:${s[j]}%"></span><em>${s[j]}%</em>`)})});
+  const same=r.as.every((j,i)=>split[i].indexOf(Math.max(...split[i]))===j);
+  if(same){const h=document.querySelector('.mini h2');h.textContent='Jinx!';h.classList.add('jinx')}
+  S.picks.push({item:{t:r.items[r.as.indexOf(1)],by:'',kind:'mk'},n:same?400:80});
+  setTimeout(()=>{busy=false;next()},2600);
 }
 
 /* odd one out: no right answer, just how you see it */
@@ -396,8 +402,7 @@ document.addEventListener('click',e=>{
   else if(a==='quirk'){if(busy)return;b.classList.add('picked');const q=QS[R().i],o=q[2][+b.dataset.i];bump(q[0],o[2]);setTimeout(()=>reveal({t:o[0],by:'',kind:'q'},o[1]),180)}
   else if(a==='pick')reveal(results[+b.dataset.i]);
   else if(a==='custom')reveal({t:S.q.trim(),by:'',kind:R().k,custom:true});
-  else if(a==='kmk'){if(busy)return;const r=R();r.done.push(+b.dataset.i);if(r.done.length===2){r.done.push([0,1,2].find(x=>!r.done.includes(x)))}
-    kmk();if(r.done.length===3)kmkDone()}
+  else if(a==='kmk')kmkSet(+b.dataset.i,+b.dataset.j);
   else if(a==='odd'){if(!busy)oddPick(+b.dataset.i)}
   else if(a==='again'){S=fresh();render()}
   else if(a==='share'){
