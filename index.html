@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jinx</title>
-<meta name="claude:search" content="Jinx is a quick solo browser game about taste and strangers. You make six picks, songs and films found through live search with real cover art, and each pick shows how many people chose the same thing as a grid of dots, plus a stranger who picked it too. It ends with your covers next to your closest stranger's, like a music and movie personality quiz crossed with a daily answer game.">
+<meta name="claude:search" content="Jinx is a fast solo browser game about taste, quirks and strangers. Short playful questions based on a real Big Five personality item pool, song and film picks with live cover search, and quick mini games like Kiss Marry Kill and odd one out each move a five-sided personality shape in the background. At each answer a grid of dots shows how many people answered the same, and the game ends comparing your shape and covers with your closest stranger's.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#ffd23f;--ink:#161412;--acc:#ff3d7f;--card:#fff;--soft:#0000001a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh;transition:background-color 1.2s ease}
 h1,h2{font-family:"Archivo Black",sans-serif;font-weight:400;line-height:1.02;margin:0}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -19,123 +19,108 @@ button,input{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-main{max-width:560px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
-.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes pop{from{opacity:0;transform:scale(.88) translateY(12px)}}
+#shape{position:fixed;left:50%;top:56%;width:min(150vw,820px);transform:translate(-50%,-50%);z-index:0;pointer-events:none;overflow:visible}
+#shape #live{fill:#ffffff55;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+#shape #ghost{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:2 4;opacity:.5}
+#shape .ring{fill:none;stroke:#0000000f}
+#shape.pulse #live{animation:pulse .9s ease}
+@keyframes pulse{30%{fill:#ffffffaa;stroke-width:3}}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
+.pop{animation:pop .42s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(12px)}}
 .go{min-height:54px;padding:14px 28px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px;cursor:pointer;box-shadow:0 5px 0 #0004}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 #0004}
 .alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.hero h1{font-size:clamp(50px,14vw,88px);margin:12vh 0 26px}
+.hero h1{font-size:clamp(64px,20vw,120px);margin:12vh 0 26px}
 .cv{position:relative;flex:none;border-radius:10px;overflow:hidden;color:#fff;font-family:"Archivo Black",sans-serif;line-height:.95;box-shadow:0 3px 0 #0002;background:#0003}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cv .t{position:absolute;left:8%;right:8%;bottom:8%;font-size:var(--fs);overflow-wrap:anywhere}
-</style>
-<main id="app"><div class="hero"><h1>Jinx</h1></div></main>
-
-<style>
-.duel{margin-top:6vh}
-.pair.q3{grid-template-columns:1fr 1fr 1fr}.pair.q3 button{aspect-ratio:3/4;font-size:clamp(15px,4.2vw,22px)}
-.pair button{line-height:1.05}
+.beats{display:flex;gap:5px;margin-bottom:20px}
+.beats i{flex:1;height:6px;border-radius:3px;background:#0000001f;transition:.3s}
+.beats i.mini{flex:.6;border-radius:50%;height:6px}
+.beats i.on{background:var(--ink)}.beats i.now{background:var(--acc)}
+.ask h2{font-size:clamp(28px,8vw,42px);margin-bottom:16px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pair button{aspect-ratio:1;border:0;border-radius:24px;background:var(--card);font-family:"Archivo Black",sans-serif;font-size:clamp(22px,6vw,30px);cursor:pointer;box-shadow:0 6px 0 #0003;transition:.15s;padding:10px}
-.pair button:nth-child(2){background:var(--ink);color:var(--bg)}
-.pair button.picked{background:var(--acc);color:#fff;transform:scale(1.06) rotate(-2deg)}
+.pair.q3{grid-template-columns:1fr 1fr 1fr}
+.pair button{aspect-ratio:1;border:0;border-radius:22px;background:var(--card);font-family:"Archivo Black",sans-serif;font-size:clamp(19px,5vw,26px);line-height:1.05;cursor:pointer;box-shadow:0 6px 0 #0003;transition:.15s;padding:10px}
+.pair.q3 button{aspect-ratio:3/4;font-size:clamp(15px,4.2vw,21px)}
+.pair button:nth-child(2){background:var(--ink);color:var(--card)}
+.pair button:hover{transform:rotate(-2deg) scale(1.03)}
+.pair button.picked{background:var(--acc);color:#fff;transform:scale(1.08) rotate(-3deg)}
 .label{background:var(--card);border-radius:24px;padding:26px 20px;box-shadow:0 6px 0 #0003;text-align:center;margin-top:10vh}
-.label h2{font-size:clamp(30px,8.5vw,44px)}
-.shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:18px}
-.slot{aspect-ratio:1;border-radius:9px;border:2px dashed #0003;display:grid;place-items:center;transition:.3s}
-.slot.now{border-color:var(--ink);animation:beat 1.2s ease-in-out infinite}
-@keyframes beat{50%{transform:scale(1.07)}}
-.slot .cv{width:100%;height:100%}
-.slot.rare .cv{box-shadow:0 0 0 3px var(--acc)}
-.slot.common .cv{transform:scale(.78);opacity:.8}
-.ask h2{font-size:clamp(28px,8vw,42px);margin-bottom:14px}
+.label h2{font-size:clamp(30px,9vw,46px)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
 .ask input{width:100%;padding:15px 18px;border:0;border-radius:16px;background:var(--card);font-size:18px;box-shadow:0 5px 0 #0003}
 .ask input:focus{outline:3px solid var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.grid button{border:0;background:none;padding:0;text-align:left;cursor:pointer;transition:.12s}
-.grid button:hover .cv,.grid button:focus-visible .cv{transform:rotate(-2deg) scale(1.04)}
-.grid .cv{width:100%;height:auto;aspect-ratio:1;transition:.15s}
-.grid b{display:block;font-size:13px;line-height:1.15;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.grid button,.kmk button,.odd button{border:0;background:none;padding:0;text-align:left;cursor:pointer;transition:.15s;position:relative}
+.grid button:hover .cv{transform:rotate(-2deg) scale(1.04)}
+.grid .cv,.kmk .cv,.odd .cv{width:100%;height:auto;aspect-ratio:1;transition:.2s}
+.grid b,.kmk b,.odd b{display:block;font-size:13px;line-height:1.15;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .grid span{display:block;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid .free .cv{background:repeating-linear-gradient(45deg,#0001 0 8px,transparent 8px 16px);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 </style>
+<svg id="shape" viewBox="-110 -110 220 220" aria-hidden="true">
+<polygon class="ring" points="0,-92 87.5,-28.4 54.1,74.4 -54.1,74.4 -87.5,-28.4"/>
+<polygon class="ring" points="0,-46 43.7,-14.2 27,37.2 -27,37.2 -43.7,-14.2"/>
+<polygon id="ghost" points=""/><polygon id="live" points="0,-46 43.7,-14.2 27,37.2 -27,37.2 -43.7,-14.2"/>
+</svg>
+<main id="app"><div class="hero"><h1>Jinx</h1></div></main>
 
 <style>
-.reveal{position:fixed;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:16px;cursor:pointer;animation:fade .25s both}
+.mini h2{text-align:center}
+.kmkw{font-size:clamp(44px,13vw,72px)!important;color:var(--acc);min-height:1em}
+.kmkw.jinx{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.kmk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kmk button:not([disabled]):hover .cv{transform:translateY(-6px) rotate(-3deg)}
+.kmk button em{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font-style:normal;font-weight:700;font-size:13px;padding:3px 8px;border-radius:99px}
+.kmk button.k0 .cv{transform:rotate(-4deg)}.kmk button.k1 .cv{box-shadow:0 0 0 4px var(--acc)}.kmk button.k2 .cv{filter:grayscale(1) brightness(.6);transform:rotate(8deg) translateY(10px)}
+.split{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:6px;animation:pop .4s both}
+.split span{display:grid;place-items:center;background:#0002;font-size:11px;font-weight:700}
+.split span.me{background:var(--ink);color:#fff}
+.split i{font-style:normal}
+.odd{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.odd button.mine .cv{box-shadow:0 0 0 4px var(--acc)}
+.odd .pct{position:absolute;inset:0 0 auto 0;aspect-ratio:1;display:flex;align-items:flex-end;border-radius:10px;overflow:hidden;pointer-events:none}
+.odd .pct span{width:100%;background:#000a;transition:height .8s ease;animation:grow .8s ease both}
+@keyframes grow{from{height:0}}
+.odd .pct em{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-family:"Archivo Black";font-size:28px;font-style:normal}
+.reveal{position:fixed;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;cursor:pointer;animation:fade .2s both}
+.reveal.out{opacity:0;transition:opacity .25s}
 @keyframes fade{from{opacity:0}}
-.reveal .big{width:min(210px,52vw);height:min(210px,52vw);border-radius:18px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.reveal .big{width:min(200px,50vw);height:min(200px,50vw);border-radius:18px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.reveal .ans{display:grid;place-items:center;text-align:center;padding:16px;background:var(--acc);color:#fff;font-family:"Archivo Black";font-size:clamp(22px,6vw,30px);line-height:1.05;box-shadow:0 6px 0 #0003}
 .num{font-family:"Archivo Black",sans-serif;font-size:clamp(52px,16vw,84px);line-height:.9}
 .num.solo{color:var(--acc)}
 .dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;width:min(300px,80vw)}
-.dots i{aspect-ratio:1;border-radius:50%;background:var(--soft);transition:background .2s}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--soft)}
 .dots i.on{background:var(--ink)}
 .dots i.me{background:var(--acc);box-shadow:0 0 0 2px #fff}
-.who{display:flex;align-items:center;gap:10px;animation:pop .5s .5s cubic-bezier(.2,1.6,.4,1) both}
+.who{display:flex;align-items:center;gap:10px;animation:pop .5s .4s cubic-bezier(.2,1.6,.4,1) both}
 .who svg{width:54px;height:54px;flex:none}
 .fan{display:flex}
 .fan .cv{width:58px;height:58px;margin-left:-14px;border:2px solid #fff}
 .fan .cv:first-child{margin-left:0;transform:rotate(-8deg)}.fan .cv:last-child{transform:rotate(8deg)}
-.fly{position:fixed;z-index:6;transition:all .55s cubic-bezier(.5,0,.2,1);border-radius:18px;pointer-events:none}
-.end h2{font-size:clamp(22px,6vw,30px)}
-.strike{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--acc)}
-.rowc{display:flex;gap:6px;align-items:flex-end;justify-content:center;margin:12px 0}
+.end{text-align:center}
+.final{width:min(340px,86vw);display:block;margin:0 auto}
+.final text{font:700 11px "Inter Tight",sans-serif;fill:var(--ink)}
+.final .me{fill:#ff3d7f55;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;animation:pop .8s .2s both;transform-origin:center}
+.strike{font-size:clamp(18px,5vw,24px);text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--acc);opacity:.6}
+.now{font-size:clamp(28px,8vw,40px);margin-top:4px}
+.rowc{display:flex;gap:6px;align-items:flex-end;justify-content:center;margin:14px 0 8px;flex-wrap:wrap}
 .rowc .cv{border-radius:8px}
 .rowc .cv.match{box-shadow:0 0 0 3px var(--acc)}
-.vs{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
-.vs svg{width:46px;height:46px}
-.meter{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#0002,var(--acc));margin:22px 4px 8px}
-.meter i{position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:var(--ink);border:3px solid #fff;transform:translate(-50%,-50%);transition:left 1.2s cubic-bezier(.2,1,.3,1)}
-.ends{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.55}
-.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
-#msg{text-align:center;font-weight:700;margin-top:10px;font-size:20px;letter-spacing:2px}
+.vs{display:flex;align-items:center;justify-content:center;gap:10px}
+.vs svg{width:42px;height:42px}.vs span{font-family:"Archivo Black";font-size:22px}
+#msg{font-weight:700;margin-top:10px;font-size:18px;letter-spacing:1px}
 </style>
-
 <script>
 {
-/* ---------- fallback catalog + crowd numbers (imaginary crowd of 1000) ---------- */
 const SONGS=[['Blinding Lights','The Weeknd',180],['Bohemian Rhapsody','Queen',150],['Mr. Brightside','The Killers',120],['Do I Wanna Know?','Arctic Monkeys',110],['Billie Jean','Michael Jackson',95],['Smells Like Teen Spirit','Nirvana',90],['Creep','Radiohead',85],['Lose Yourself','Eminem',80],['bad guy','Billie Eilish',70],['Dancing Queen','ABBA',70],['Africa','Toto',65],['Hey Ya!','OutKast',60],['Rolling in the Deep','Adele',60],['505','Arctic Monkeys',60],['The Less I Know the Better','Tame Impala',60],['Get Lucky','Daft Punk',55],['The Night We Met','Lord Huron',55],['Feel Good Inc.','Gorillaz',55],['Nights','Frank Ocean',50],['Heroes','David Bowie',50],['Seven Nation Army','The White Stripes',50],['Dreams','Fleetwood Mac',50],['Kill Bill','SZA',50],['HUMBLE.','Kendrick Lamar',45],['Running Up That Hill','Kate Bush',45],['Pink + White','Frank Ocean',45],['Video Games','Lana Del Rey',40],['Jolene','Dolly Parton',35],['Love Will Tear Us Apart','Joy Division',30],['Skinny Love','Bon Iver',30],['Hurt','Johnny Cash',30],['Just Like Heaven','The Cure',30],['Feeling Good','Nina Simone',25],['This Must Be the Place','Talking Heads',25],['Washing Machine Heart','Mitski',25],['No Ordinary Love','Sade',25],['Teardrop','Massive Attack',20],['Everything In Its Right Place','Radiohead',20],['Malamente','Rosalía',20],['Avril 14th','Aphex Twin',15],['Pink Moon','Nick Drake',15],['Roads','Portishead',12],['Jóga','Björk',12],['Archangel','Burial',10],['Heaven or Las Vegas','Cocteau Twins',10],['Touch','Daft Punk',9],['Computer Love','Kraftwerk',8],['Balkan','Azra',7],['Roygbiv','Boards of Canada',6],['Ena','Haustor',5],['Kuća pored mora','Arsen Dedić',5]];
 const FILMS=[['Interstellar','2014',210],['The Shawshank Redemption','1994',150],['Inception','2010',110],['Forrest Gump','1994',90],['The Dark Knight','2008',80],['Pulp Fiction','1994',70],['Shrek','2001',70],['Fight Club','1999',65],['Titanic','1997',60],['The Godfather','1972',55],['The Matrix','1999',50],['Spirited Away','2001',45],['Toy Story','1995',45],['La La Land','2016',40],['Parasite','2019',40],['Whiplash','2014',40],['Up','2009',40],['Eternal Sunshine of the Spotless Mind','2004',35],['The Truman Show','1998',35],['Ratatouille','2007',35],['Amélie','2001',30],['Mamma Mia!','2008',30],['Everything Everywhere All at Once','2022',30],['The Grand Budapest Hotel','2014',30],['Coco','2017',30],['Lost in Translation','2003',25],['Blade Runner 2049','2017',25],['Goodfellas','1990',25],['Paddington 2','2017',20],['Before Sunrise','1995',18],['Groundhog Day','1993',18],['Princess Mononoke','1997',18],['Oldboy','2003',15],['Past Lives','2023',15],['Aftersun','2022',12],['Moonlight','2016',12],['In the Mood for Love','2000',10],['Mulholland Drive','2001',10],['Portrait of a Lady on Fire','2019',10],['Chungking Express','1994',8],['Perfect Days','2023',8],['Paris, Texas','1984',7],['Stalker','1979',6],['My Dinner with Andre','1981',3]];
 const CAT=[...SONGS.map(s=>({kind:'song',t:s[0],by:s[1],pop:s[2]})),...FILMS.map(f=>({kind:'film',t:f[0],by:f[1],pop:f[2]}))];
 const SONGP=['Song for the walk home at 3am','Song that wins any argument','Song that is secretly about you','Song you would play at your own funeral','Song for doing the dishes','Song you are embarrassed to love'];
 const FILMP=["Film you'd show a stranger","Film you've seen way too often",'Film that ruined you a little','Film you quote way too much','Film for a sick day','Film everyone loves except you'];
-/* odd little questions: [question, [option, % of people, trait]] */
-const QUIRKS=[
-['Walking on tiles, do you avoid the lines?',[['Always',38,'c'],['Never noticed',47,'w'],['Only on bad days',15,'m']]],
-['Toilet paper',[['Over',68,'d'],['Under',22,'w'],['Whatever',10,'l']]],
-['The last bite',[['Save the best',41,'c'],['Best goes first',33,'w'],['Share it',26,'s']]],
-['At a party you are',[['In the kitchen',44,'s'],['With the dog',31,'l'],['Already leaving',25,'n']]],
-['Your phone battery',[['Always 80%+',29,'c'],['Lives at 3%',43,'w'],['Never look',28,'l']]],
-['Cereal or milk first?',[['Cereal',84,'d'],['Milk',11,'w'],['No cereal',5,'f']]],
-['Unread notifications',[['Zero',24,'d'],['99+',51,'w'],['All turned off',25,'l']]],
-['Do you talk to yourself?',[['Out loud',46,'s'],['Only in my head',39,'l'],['I narrate',15,'f']]],
-['Alone in a lift, you',[['Stare at the door',52,'c'],['Check the mirror',33,'s'],['Dance a bit',15,'w']]],
-['Open tabs right now',[['Under 5',30,'d'],['Dozens',48,'w'],['I never close them',22,'m']]],
-['Old tickets and receipts',[['A whole box',27,'m'],['Straight to the bin',58,'d'],['Still in my wallet',15,'l']]],
-['Sleeping, one foot out?',[['Always',49,'n'],['Fully covered',37,'c'],['No blanket',14,'w']]],
-['After sending a message',[['Reread it 10 times',45,'c'],['Never look again',30,'w'],['Delete it',25,'n']]],
-['Pick a time',[['5am',9,'d'],['3pm',39,'s'],['3am',52,'n']]],
-['Clap when the plane lands?',[['Yes',21,'s'],['Never',64,'c'],['Ironically',15,'w']]],
-['It is raining',[['Stay in',62,'l'],['Walk in it',28,'f'],['Dance in it',10,'w']]],
-['Socks',[['Matching',53,'d'],['Random pair',41,'w'],['Barefoot',6,'f']]],
-['Found €20 in an old jacket',[['Spend it now',57,'s'],['Save it',26,'c'],['Leave it for future me',17,'m']]],
-['Strangers ask you for directions',[['All the time',34,'s'],['Never',41,'l'],['I send them the wrong way',25,'w']]],
-['Your desktop',[['Clean',23,'d'],['Chaos',61,'w'],['One folder called stuff',16,'m']]],
-['Smell of old books',[['Heaven',64,'m'],['Dust',24,'d'],['Never smelled one',12,'f']]],
-['Go to space tomorrow?',[['Yes',38,'f'],['No way',47,'c'],['With snacks',15,'s']]],
-['Singing in the shower',[['Full concert',43,'s'],['Humming',35,'l'],['Silence',22,'c']]],
-['Pick a power',[['Flying',41,'f'],['Invisibility',33,'l'],['Talk to animals',26,'s']]],
-['Pineapple on pizza',[['Yes',39,'w'],['Crime',46,'d'],['Never tried',15,'f']]],
-['Waved back at a wave that was not for you?',[['Yes',58,'s'],['Never',28,'c'],['Every time',14,'w']]],
-['Your birthday',[['Big party',28,'s'],['Quiet dinner',53,'l'],['Pretend it is not happening',19,'n']]],
-['A crunchy leaf on the path',[['Step on it',81,'w'],['Walk around',8,'c'],['Take it home',11,'m']]],
-['Your playlists',[['Sorted by mood',37,'d'],['One giant Liked Songs',51,'w'],['Burned CDs, still',12,'m']]],
-['Count the stairs when you climb?',[['Every time',31,'c'],['Never',57,'w'],['Only at night',12,'n']]],
-['Ever named a houseplant?',[['Yes',36,'s'],['No',49,'d'],['I talk to it too',15,'m']]],
-['Reading the ending of a book first',[['Guilty',18,'w'],['Never',74,'c'],['Only if I am scared',8,'n']]]
-];
-const ADJ={n:'Midnight',d:'Organised',w:'Chaotic',c:'Careful',s:'Loud',l:'Lone',m:'Nostalgic',f:'Curious'};
-const NOUN={n:'Owl',d:'Planner',w:'Gremlin',c:'Tile Walker',s:'Party Host',l:'Wolf',m:'Archivist',f:'Explorer'};
 /* simulated strangers until real players exist */
 const STR=[['Roads','Paris, Texas','Washing Machine Heart','Amélie','Pink Moon','Aftersun'],['Up','The Night We Met','Coco','Skinny Love','Past Lives','Video Games'],['Get Lucky','Feel Good Inc.','Pulp Fiction','HUMBLE.','Whiplash','Touch'],['Paddington 2','Shrek','Hey Ya!','Groundhog Day','Africa','Toy Story'],['Creep','Interstellar','Smells Like Teen Spirit','Fight Club','Everything In Its Right Place','The Matrix'],['Avril 14th','Spirited Away','Archangel','Princess Mononoke','Roygbiv','Perfect Days'],['Mamma Mia!','Dancing Queen','The Grand Budapest Hotel','Jolene','Before Sunrise','Dreams'],['Kuća pored mora','Balkan','Ena','Heroes','Goodfellas','Stalker'],['My Dinner with Andre','Computer Love','Heaven or Las Vegas','In the Mood for Love','Jóga','Lost in Translation'],['Mr. Brightside','Blinding Lights','The Dark Knight','Seven Nation Army','Inception','Lose Yourself'],['Pink + White','Nights','Chungking Express','No Ordinary Love','Moonlight','Kill Bill'],['Mulholland Drive','Eternal Sunshine of the Spotless Mind','Teardrop','Blade Runner 2049','Running Up That Hill','Oldboy']];
 
@@ -188,34 +173,141 @@ async function artFor(t){
   if(r&&r[0]&&r[0].art)ART[k]=r[0].art;
 }
 
+/* ---------- questions ----------
+   Each one is a playful version of a Mini-IPIP item (Donnellan et al., 2006; public-domain IPIP, Goldberg 1999).
+   [trait, question, [[option, % of people, score +1/0/-1], ...], source item]
+   Traits: S social (Extraversion), W warm (Agreeableness), T tidy (Conscientiousness), K calm (Emotional stability), Q curious (Intellect/Imagination) */
+const QS=[
+['S','At a party you are',[['In the middle of it',27,1],['In the kitchen with two people',46,0],['Befriending the dog',27,-1]],'I am the life of the party'],
+['S','A stranger starts chatting on the bus',[['New best friend',18,1],['Polite nods',57,0],['Fake phone call',25,-1]],'I talk to a lot of different people at parties'],
+['S','The group chat',[['I send voice notes',22,1],['I send memes',49,0],['Muted since 2021',29,-1]],"I don't talk a lot (reversed)"],
+['S','In the group photo you are',[['Front and centre',21,1],['Somewhere in the middle',52,0],['The one taking it',27,-1]],'I keep in the background (reversed)'],
+['W','Your friend cries over something small',[['I cry too',31,1],['I make them laugh',51,0],['It is small though',18,-1]],"I sympathize with others' feelings"],
+['W','Sad dog in a film',[['Ruined for the day',44,1],['Sad for a minute',43,0],["It's just a film",13,-1]],"I feel others' emotions"],
+['W',"A friend's very long story",[['Ask follow-ups',36,1],['Nod along',48,0],['Start scrolling',16,-1]],"I am not really interested in others (reversed)"],
+['W','A friend has a problem at 1am',[['On my way',33,1],['Call tomorrow?',47,0],['Phone on silent',20,-1]],"I am not interested in other people's problems (reversed)"],
+['T','Dishes after dinner',[['Right now',34,1],['Tomorrow',45,0],['What dishes',21,-1]],'I get chores done right away'],
+['T','Your keys right now',[['Same spot as always',41,1],['Some pocket',42,0],['Lost, spiritually too',17,-1]],'I often forget to put things back (reversed)'],
+['T','Your desktop',[['Folders in folders',23,1],['Some chaos',50,0],['One folder called stuff',27,-1]],'I like order'],
+['T','Packing for a trip',[['List, a week early',26,1],['The night before',53,0],['In the taxi',21,-1]],'I make a mess of things (reversed)'],
+['K','Your mood today',[['Same as yesterday',35,1],['Depends on the weather',44,0],['Changed three times already',21,-1]],'I have frequent mood swings (reversed)'],
+['K','After sending a message',[['Forget about it',30,1],['Reread it twice',41,0],['Reread it ten times',29,-1]],'I am relaxed most of the time'],
+['K','You spill your coffee',[['Shrug',38,1],['Sigh',45,0],['Day ruined',17,-1]],'I get upset easily (reversed)'],
+['K','Sunday evening feels',[['Chill',37,1],['A bit weird',40,0],['Like dread',23,-1]],'I seldom feel blue'],
+['Q','Walking on tiles',[['The lines are lava',29,1],['Sometimes avoid the lines',38,0],['Tiles are tiles',33,-1]],'I have a vivid imagination'],
+['Q','Clouds',[['Faces and dragons',41,1],['Sometimes a shape',44,0],["It's water vapour",15,-1]],'I do not have a good imagination (reversed)'],
+['Q','A film with a confusing ending',[['I make theories',36,1],['It is fine',41,0],['Just tell me what happened',23,-1]],'I am not interested in abstract ideas (reversed)'],
+['Q','Shower thoughts',[['Whole universes',39,1],['What to eat later',45,0],['Nothing, just showering',16,-1]],'I have difficulty understanding abstract ideas (reversed)']
+];
+const TR=['S','W','T','K','Q'];
+const TNAME={S:'social',W:'warm',T:'tidy',K:'calm',Q:'curious'};
+const HUE={S:'#ffd23f',W:'#ffa3b8',T:'#9fd3ff',K:'#a8ecb8',Q:'#cbb8ff'};
+const HI={S:['Loud','Party Animal'],W:['Soft-hearted','Golden Retriever'],T:['Organised','Planner'],K:['Unbothered','Cat'],Q:['Dreamy','Explorer']};
+const LO={S:['Quiet','Hermit'],W:['Blunt','Critic'],T:['Chaotic','Gremlin'],K:['Overthinking','Overthinker'],Q:['Practical','Realist']};
+/* odd one out: [items, index most people pick] */
+const ODD=[[['Pulp Fiction','Forrest Gump','The Shawshank Redemption','Parasite'],3],[['Shrek','Toy Story','Up','Stalker'],3],[['Get Lucky','Touch','Computer Love','Hurt'],3],[['Creep','Everything In Its Right Place','505','Do I Wanna Know?'],2],[['Interstellar','Inception','The Dark Knight','Amélie'],3],[['Jolene','Dancing Queen','Dreams','Archangel'],3],[['Spirited Away','Princess Mononoke','Coco','Oldboy'],3],[['Kuća pored mora','Balkan','Ena','Blinding Lights'],3]];
+const KMKW=['Kiss','Marry','Kill'];
+
 /* ---------- state ---------- */
 let S,qid=0,deb=null,results=[],busy=false;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function fresh(){
-  const qs=shuf(QUIRKS.map((_,i)=>i)),sp=shuf(SONGP),fp=shuf(FILMP);
-  const rounds=shuf([{k:'song',t:sp[0]},{k:'song',t:sp[1]},{k:'film',t:fp[0]},{k:'film',t:fp[1]},{k:'q',i:qs[3]},{k:'q',i:qs[4]}]);
-  return{scr:'intro',quiz:qs.slice(0,3),d:0,traits:[],rounds,pi:0,picks:[],q:''};
+  const qi=shuf(QS.map((_,i)=>i)),sp=shuf(SONGP),fp=shuf(FILMP),od=shuf(ODD.map((_,i)=>i));
+  const quiz=[TR[0],TR[2],TR[4]].map(t=>qi.find(i=>QS[i][0]===t));
+  const rest=qi.filter(i=>!quiz.includes(i));
+  const kmkPool=shuf(CAT.filter(c=>c.pop<120)).slice(0,6).map(c=>c.t);
+  const beats=['song','q','kmk','film','q','q','odd','song','q','kmk','film','q'];
+  let qn=0,sn=0,fn=0,kn=0;
+  const rounds=beats.map(b=>b==='q'?{k:'q',i:rest[qn++]}:b==='song'?{k:'song',t:sp[sn++]}:b==='film'?{k:'film',t:fp[fn++]}:b==='kmk'?{k:'kmk',items:kmkPool.slice(kn*3,(kn++ +1)*3)}:{k:'odd',i:od[0]});
+  return{scr:'intro',quiz,d:0,v:{S:.5,W:.5,T:.5,K:.5,Q:.5},base:null,rounds,pi:0,picks:[],q:'',label:''};
 }
-function label(){
-  const c={};S.traits.forEach(t=>c[t]=(c[t]||0)+1);
-  const o=Object.keys(c).sort((x,y)=>c[y]-c[x]);
-  return ADJ[o[0]]+' '+NOUN[o[1]||(o[0]==='n'?'l':'n')];
+function bump(t,s){S.v[t]=Math.max(.1,Math.min(1,S.v[t]+s*.17))}
+function makeLabel(v){
+  const o=TR.slice().sort((a,b)=>Math.abs(v[b]-.5)-Math.abs(v[a]-.5));
+  const a=v[o[0]]>=.5?HI[o[0]][0]:LO[o[0]][0],n=v[o[1]]>=.5?HI[o[1]][1]:LO[o[1]][1];
+  return a+' '+n;
 }
 const R=()=>S.rounds[S.pi];
-function shelf(){return `<div class="shelf">${S.rounds.map((_,i)=>{const p=S.picks[i];return `<div class="slot ${p?(p.n<150&&p.item.kind==='q'||p.n<15?'rare':p.n>=100&&p.item.kind!=='q'?'common':''):i===S.pi?'now':''}" id="slot${i}">${p?cover(p.item):''}</div>`}).join('')}</div>`}
-function qButtons(qi,act){const q=QUIRKS[qi];return `<h2>${esc(q[0])}</h2><div class="pair q${q[1].length}">${q[1].map((o,i)=>`<button data-a="${act}" data-i="${i}">${esc(o[0])}</button>`).join('')}</div>`}
-function render(){
-  if(S.scr==='intro')app.innerHTML=`<div class="hero pop"><h1>Jinx</h1><button class="go" data-a="start">Play</button></div>`;
-  else if(S.scr==='duel')app.innerHTML=`<div class="duel ask pop">${qButtons(S.quiz[S.d],'duel')}</div>`;
-  else if(S.scr==='label')app.innerHTML=`<div class="label pop"><h2>${esc(S.label)}</h2></div><div class="btns"><button class="go" data-a="begin">Go</button></div>`;
-  else if(S.scr==='ask'){
-    const r=R();
-    if(r.k==='q'){app.innerHTML=`${shelf()}<div class="ask pop">${qButtons(r.i,'quirk')}</div>`;return}
-    app.innerHTML=`${shelf()}<div class="ask pop"><h2>${esc(r.t)}</h2><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a ${r.k}…" aria-label="Search ${r.k}s"><div class="grid" id="grid"></div></div>`;
-    const i=document.getElementById('q');i.value=S.q;i.focus({preventScroll:true});search();
-  }
-  else if(S.scr==='end')end();
+
+/* ---------- background shape: always visible, morphs after every answer ---------- */
+const bgS=document.getElementById('shape'),poly=bgS.querySelector('#live'),ghost=bgS.querySelector('#ghost');
+let shown={S:.5,W:.5,T:.5,K:.5,Q:.5},anim=null;
+const pts=v=>TR.map((t,i)=>{const a=(i*72-90)*Math.PI/180,r=v[t]*92;return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)}).join(' ');
+function morph(){
+  if(!S)return;
+  const from={...shown},to={...S.v},t0=performance.now();
+  cancelAnimationFrame(anim);
+  (function f(t){const k=Math.min(1,(t-t0)/900),e=k<1?1-Math.pow(2,-10*k)*Math.cos(k*7):1;
+    TR.forEach(x=>shown[x]=from[x]+(to[x]-from[x])*e);poly.setAttribute('points',pts(shown));
+    if(k<1)anim=requestAnimationFrame(f)})(t0);
+  ghost.setAttribute('points',S.base?pts(S.base):'');
+  const top=TR.slice().sort((a,b)=>S.v[b]-S.v[a])[0];
+  document.body.style.setProperty('--bg',S.scr==='intro'?'#ffd23f':HUE[top]);
+  bgS.classList.remove('pulse');void bgS.offsetWidth;bgS.classList.add('pulse');
 }
+
+/* ---------- screens ---------- */
+function beats(){return `<div class="beats">${S.rounds.map((r,i)=>`<i class="${i<S.pi?'on':i===S.pi?'now':''} ${r.k==='kmk'||r.k==='odd'?'mini':''}"></i>`).join('')}</div>`}
+function qButtons(qi,act){const q=QS[qi];return `<h2>${esc(q[1])}</h2><div class="pair q${q[2].length}">${q[2].map((o,i)=>`<button data-a="${act}" data-i="${i}">${esc(o[0])}</button>`).join('')}</div>`}
+function render(){
+  const sc=S.scr;
+  if(sc==='intro')app.innerHTML=`<div class="hero pop"><h1>Jinx</h1><button class="go" data-a="start">Play</button></div>`;
+  else if(sc==='duel')app.innerHTML=`<div class="ask pop" style="margin-top:6vh">${qButtons(S.quiz[S.d],'duel')}</div>`;
+  else if(sc==='label')app.innerHTML=`<div class="label pop"><h2>${esc(S.label)}</h2></div><div class="btns"><button class="go" data-a="begin">Go</button></div>`;
+  else if(sc==='ask'){
+    const r=R();
+    if(r.k==='q')app.innerHTML=`${beats()}<div class="ask pop">${qButtons(r.i,'quirk')}</div>`;
+    else if(r.k==='kmk')kmk();
+    else if(r.k==='odd')odd();
+    else{
+      app.innerHTML=`${beats()}<div class="ask pop"><h2>${esc(r.t)}</h2><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a ${r.k}…" aria-label="Search ${r.k}s"><div class="grid" id="grid"></div></div>`;
+      const i=document.getElementById('q');i.value=S.q;i.focus({preventScroll:true});search();
+    }
+  }
+  else if(sc==='end')end();
+  morph();
+}
+
+/* Kiss / Marry / Kill */
+function kmk(){
+  const r=R();r.done=r.done||[];
+  const step=r.done.length,word=KMKW[step]||'';
+  app.innerHTML=`${beats()}<div class="ask mini pop"><h2 class="kmkw" id="kw">${word}</h2>
+   <div class="kmk">${r.items.map((t,i)=>{const d=r.done.indexOf(i);return `<button data-a="kmk" data-i="${i}" ${d>-1?'disabled':''} class="${d>-1?'k'+d:''}">${cover(catFind(t))}<b>${esc(t)}</b>${d>-1?`<em>${KMKW[d]}</em>`:''}</button>`}).join('')}</div></div>`;
+  r.items.forEach(t=>artFor(t).then(()=>{if(S.scr==='ask'&&R()===r&&!busy)refreshCovers()}));
+}
+function refreshCovers(){document.querySelectorAll('.kmk button,.odd button').forEach(b=>{const t=b.querySelector('b')?.textContent;const c=catFind(t);const old=b.querySelector('.cv');if(c&&old&&!old.querySelector('img')&&ART[fold(t)]){old.outerHTML=cover(c)}})}
+function kmkDone(){
+  const r=R(),split=r.items.map(t=>{const h=hash(t);const a=20+h%50,b=10+(h>>4)%(80-a);return [a,b,100-a-b]});
+  busy=true;
+  const box=document.querySelector('.kmk');
+  box.querySelectorAll('button').forEach((b,i)=>{const s=split[i],mine=r.done.indexOf(i);
+    b.insertAdjacentHTML('beforeend',`<div class="split">${s.map((p,j)=>`<span class="${j===mine?'me':''}" style="flex:${p}"><i>${KMKW[j][0]}</i></span>`).join('')}</div>`)});
+  const same=r.done.every((d,j)=>{const s=split[d];return s.indexOf(Math.max(...s))===j});
+  bump('W',r.done[2]===undefined?0:0);
+  document.getElementById('kw').textContent=same?'Jinx!':'';
+  if(same)document.getElementById('kw').classList.add('jinx');
+  S.picks.push({item:{t:catFind(r.items[r.done[1]]).t,by:'',kind:'mk'},n:same?400:80});
+  setTimeout(()=>{busy=false;next()},2400);
+}
+
+/* odd one out: no right answer, just how you see it */
+function odd(){
+  const r=R(),[items]=ODD[r.i];
+  app.innerHTML=`${beats()}<div class="ask mini pop"><h2>Which one doesn't belong?</h2><div class="odd">${items.map((t,i)=>`<button data-a="odd" data-i="${i}">${cover(catFind(t))}<b>${esc(t)}</b></button>`).join('')}</div></div>`;
+  items.forEach(t=>artFor(t).then(()=>{if(S.scr==='ask'&&R()===r&&!busy)refreshCovers()}));
+}
+function oddPick(i){
+  const r=R(),[items,common]=ODD[r.i];busy=true;
+  const pct=items.map((_,j)=>j===common?58:Math.round(42/3)+(j===i&&j!==common?0:0));
+  if(i!==common)bump('Q',1);else bump('Q',-.4);
+  document.querySelectorAll('.odd button').forEach((b,j)=>{b.disabled=true;b.classList.toggle('mine',j===i);b.insertAdjacentHTML('beforeend',`<div class="pct"><span style="height:${pct[j]}%"></span><em>${pct[j]}%</em></div>`)});
+  S.picks.push({item:{t:items[i],by:'',kind:'odd'},n:pct[i]*10});
+  morph();
+  setTimeout(()=>{busy=false;next()},2200);
+}
+
+/* search for songs/films */
 function drawGrid(){
   const g=document.getElementById('grid');if(!g)return;
   const q=S.q.trim();
@@ -242,52 +334,53 @@ function search(){
   },280);
 }
 
-/* the reveal: cover, number, dots, maybe a stranger. Then it flies to the shelf and the next round starts. */
+/* the reveal: cover or answer, a number and a grid of dots; the shape behind it moves */
 function reveal(it,pct){
   if(busy)return;busy=true;
   const isQ=pct!=null,n=isQ?pct*10:crowd(it,S.pi);S.picks.push({item:it,n});
-  const match=isQ?STR[hash(it.t+S.pi)%STR.length]:n<60?STR.find(s=>s.some(t=>fold(t)===fold(it.t))):null;
+  if(!isQ)bump('Q',n<15?.6:n>=100?-.3:.1);
+  morph();
+  const match=!isQ&&n<60?STR.find(s=>s.some(t=>fold(t)===fold(it.t))):null;
   const on=isQ?pct:n===0?0:Math.min(99,Math.max(1,Math.round(n/10)));
   const ov=document.createElement('div');ov.className='reveal';ov.setAttribute('role','status');
-  ov.innerHTML=`${cover(it).replace('class="cv"','class="cv big"')}
-   <div class="num ${n===0||(isQ&&pct<15)?'solo':''}" id="num" aria-label="${isQ?pct+' percent':n+' others'}">0</div>
+  ov.innerHTML=`${isQ?`<div class="ans big">${esc(it.t)}</div>`:cover(it).replace('class="cv"','class="cv big"')}
+   <div class="num ${n===0||(isQ&&pct<20)?'solo':''}" id="num">0</div>
    <div class="dots">${[...Array(100)].map((_,i)=>`<i class="${i===0?'me':''}"></i>`).join('')}</div>
    ${match?`<div class="who">${face(match.join())}<div class="fan">${match.filter(t=>fold(t)!==fold(it.t)).slice(0,3).map(t=>cover(catFind(t),58)).join('')}</div></div>`:''}`;
   document.body.appendChild(ov);
   if(match)match.forEach(t=>artFor(t));
-  const dots=ov.querySelectorAll('.dots i'),num=ov.querySelector('#num'),t0=performance.now(),dur=900;
+  const dots=ov.querySelectorAll('.dots i'),num=ov.querySelector('#num'),t0=performance.now(),dur=800;
   (function tick(t){const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;num.textContent=isQ?Math.round(pct*e)+'%':n===0?(k<1?'0':'1'):Math.round(n*e);
     const lit=Math.round(on*e);dots.forEach((d,i)=>{if(i>0)d.classList.toggle('on',i<lit)});
     if(k<1)requestAnimationFrame(tick)})(t0);
   let gone=false;
-  const finish=()=>{if(gone)return;gone=true;clearTimeout(auto);
-    const big=ov.querySelector('.big'),slot=document.getElementById('slot'+S.pi);
-    if(big&&slot){const a=big.getBoundingClientRect(),b=slot.getBoundingClientRect(),f=big.cloneNode(true);f.className='cv fly';
-      Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(f);
-      ov.style.transition='opacity .3s';ov.style.opacity='0';
-      requestAnimationFrame(()=>requestAnimationFrame(()=>Object.assign(f.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',borderRadius:'9px'})));
-      setTimeout(()=>{f.remove();ov.remove();next()},560)}
-    else{ov.remove();next()}};
-  const auto=setTimeout(finish,match&&!isQ?3200:2300);
+  const finish=()=>{if(gone)return;gone=true;clearTimeout(auto);ov.classList.add('out');setTimeout(()=>{ov.remove();busy=false;next()},250)};
+  const auto=setTimeout(finish,isQ?1500:match?2800:2000);
   ov.addEventListener('click',finish);
 }
-function next(){busy=false;S.q='';if(++S.pi<S.rounds.length){S.scr='ask'}else S.scr='end';render()}
+function next(){S.q='';if(++S.pi<S.rounds.length){S.scr='ask'}else S.scr='end';render()}
 
 function end(){
   const titles=S.picks.map(p=>fold(p.item.t));
   let best=STR[0],bn=-1;STR.forEach(s=>{const k=s.filter(t=>titles.includes(fold(t))).length;if(k>bn){bn=k;best=s}});
   const shared=new Set(best.filter(t=>titles.includes(fold(t))).map(fold));
-  const score=p=>p.item.kind==='q'?p.n/4:p.n;
-  const avg=S.picks.reduce((a,p)=>a+score(p),0)/S.picks.length,rare=Math.max(4,Math.min(96,Math.round(100-avg/1.9)));
-  const sz=p=>{const v=score(p);return v<15?64:v<60?52:42};
-  const theirs=()=>best.map(t=>cover(catFind(t),46).replace('class="cv"',`class="cv${shared.has(fold(t))?' match':''}"`)).join('');
-  app.innerHTML=`<div class="end pop"><h2 class="strike" style="text-align:center;margin-top:10px">${esc(S.label)}</h2>
-   <div class="rowc">${S.picks.map(p=>`<div>${cover(p.item,sz(p)).replace('class="cv"',`class="cv${shared.has(fold(p.item.t))?' match':''}"`)}</div>`).join('')}</div>
-   <div class="vs">${face('you')}<span style="font-family:'Archivo Black';font-size:22px">${bn>0?'='.repeat(bn):'≠'}</span>${face(best.join())}</div>
+  const media=S.picks.filter(p=>p.item.kind==='song'||p.item.kind==='film');
+  const theirs=()=>best.map(t=>cover(catFind(t),44).replace('class="cv"',`class="cv${shared.has(fold(t))?' match':''}"`)).join('');
+  const sv={};TR.forEach(t=>sv[t]=.25+(hash(best.join()+t)%70)/100);
+  const now=makeLabel(S.v);
+  app.innerHTML=`<div class="end pop">
+   <svg class="final" viewBox="-130 -125 260 245" aria-label="Your shape compared with where you started">
+    ${[1,.66,.33].map(k=>`<polygon points="${pts({S:k,W:k,T:k,K:k,Q:k})}" fill="none" stroke="#0002"/>`).join('')}
+    <polygon points="${pts(sv)}" fill="#0000000d" stroke="#0004" stroke-dasharray="4 4"/>
+    <polygon points="${pts(S.base)}" fill="none" stroke="#161412" stroke-width="2" stroke-dasharray="2 5"/>
+    <polygon class="me" points="${pts(S.v)}"/>
+    ${TR.map((t,i)=>{const a=(i*72-90)*Math.PI/180;return `<text x="${(112*Math.cos(a)).toFixed(0)}" y="${(112*Math.sin(a)+4).toFixed(0)}" text-anchor="middle">${TNAME[t]}</text>`}).join('')}
+   </svg>
+   <h2 class="strike">${esc(S.label)}</h2><h2 class="now">${esc(now)}</h2>
+   <div class="rowc">${media.map(p=>`<div>${cover(p.item,p.n<15?60:p.n<60?50:42).replace('class="cv"',`class="cv${shared.has(fold(p.item.t))?' match':''}"`)}</div>`).join('')}</div>
+   <div class="vs">${face('you')}<span>${bn>0?'='.repeat(bn):'≠'}</span>${face(best.join())}</div>
    <div class="rowc" id="theirs">${theirs()}</div>
-   <div class="meter" aria-label="Your answers were rarer than ${rare} percent of players"><i id="mk" style="left:0%"></i></div><div class="ends"><span>everyone</span><span>only you</span></div>
    <div class="btns"><button class="go" data-a="share">Share</button><button class="go alt" data-a="again">Again</button></div><div id="msg"></div></div>`;
-  setTimeout(()=>{const m=document.getElementById('mk');if(m)m.style.left=rare+'%'},120);
   Promise.all(best.map(t=>artFor(t))).then(()=>{const th=document.getElementById('theirs');if(th)th.innerHTML=theirs()});
 }
 
@@ -295,24 +388,27 @@ function end(){
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;search()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter'){e.preventDefault();document.querySelector('#grid button')?.click()}});
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
   if(a==='start'){S=fresh();S.scr='duel';render()}
-  else if(a==='duel'){b.classList.add('picked');S.traits.push(QUIRKS[S.quiz[S.d]][1][+b.dataset.i][2]);setTimeout(()=>{if(++S.d<S.quiz.length)render();else{S.label=label();S.scr='label';render()}},240)}
+  else if(a==='duel'){b.classList.add('picked');const q=QS[S.quiz[S.d]];bump(q[0],q[2][+b.dataset.i][2]);morph();
+    setTimeout(()=>{if(++S.d<S.quiz.length)render();else{S.base={...S.v};S.label=makeLabel(S.v);S.scr='label';render()}},300)}
   else if(a==='begin'){S.scr='ask';S.pi=0;S.picks=[];S.q='';render()}
-  else if(a==='quirk'){b.classList.add('picked');const o=QUIRKS[R().i][1][+b.dataset.i];setTimeout(()=>reveal({t:o[0],by:'',kind:'q'},o[1]),200)}
+  else if(a==='quirk'){if(busy)return;b.classList.add('picked');const q=QS[R().i],o=q[2][+b.dataset.i];bump(q[0],o[2]);setTimeout(()=>reveal({t:o[0],by:'',kind:'q'},o[1]),180)}
   else if(a==='pick')reveal(results[+b.dataset.i]);
   else if(a==='custom')reveal({t:S.q.trim(),by:'',kind:R().k,custom:true});
+  else if(a==='kmk'){if(busy)return;const r=R();r.done.push(+b.dataset.i);if(r.done.length===2){r.done.push([0,1,2].find(x=>!r.done.includes(x)))}
+    kmk();if(r.done.length===3)kmkDone()}
+  else if(a==='odd'){if(!busy)oddPick(+b.dataset.i)}
   else if(a==='again'){S=fresh();render()}
   else if(a==='share'){
-    const line='JINX '+S.picks.map(p=>{const v=score(p);return v===0?'◆':v<15?'●':v<60?'◐':'○'}).join('');
+    const line='JINX '+TR.map(t=>S.v[t]>.75?'▲':S.v[t]<.35?'▼':'■').join('')+' '+makeLabel(S.v);
     const m=document.getElementById('msg');m.textContent=line;
     navigator.clipboard?.writeText(line+' '+location.href).catch(()=>{});
   }
 });
-const score=p=>p.item.kind==='q'?p.n/4:p.n;
 
 /* boot, keeping progress across reloads */
-const start=d=>{S=d&&d.scr&&d.rounds?d:fresh();if(S.scr==='ask'&&S.picks.length!==S.pi)S.pi=S.picks.length;render()};
+const start=d=>{S=d&&d.scr&&d.v?d:fresh();if(S.scr==='ask'&&S.picks.length!==S.pi&&['song','film','q'].includes(R()?.k))S.pi=Math.min(S.picks.length,S.rounds.length-1);render()};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
