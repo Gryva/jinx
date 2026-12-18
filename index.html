@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jinx</title>
+<meta name="claude:search" content="Jinx is a quick solo browser game about taste and strangers. You make six picks, songs and films found through live search with real cover art, and each pick shows how many people chose the same thing as a grid of dots, plus a stranger who picked it too. It ends with your covers next to your closest stranger's, like a music and movie personality quiz crossed with a daily answer game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffd23f;--ink:#161412;--acc:#ff3d7f;--card:#fff;--soft:#0000001a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"Archivo Black",sans-serif;font-weight:400;line-height:1.02;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:560px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.88) translateY(12px)}}
+.go{min-height:54px;padding:14px 28px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px;cursor:pointer;box-shadow:0 5px 0 #0004}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #0004}
+.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.hero h1{font-size:clamp(50px,14vw,88px);margin:12vh 0 26px}
+.cv{position:relative;flex:none;border-radius:10px;overflow:hidden;color:#fff;font-family:"Archivo Black",sans-serif;line-height:.95;box-shadow:0 3px 0 #0002;background:#0003}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv .t{position:absolute;left:8%;right:8%;bottom:8%;font-size:var(--fs);overflow-wrap:anywhere}
+</style>
+<main id="app"><div class="hero"><h1>Jinx</h1></div></main>
+
+<style>
+.duel{margin-top:8vh}
+.duel .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair button{aspect-ratio:1;border:0;border-radius:24px;background:var(--card);font-family:"Archivo Black",sans-serif;font-size:clamp(22px,6vw,30px);cursor:pointer;box-shadow:0 6px 0 #0003;transition:.15s;padding:10px}
+.pair button:nth-child(2){background:var(--ink);color:var(--bg)}
+.pair button.picked{background:var(--acc);color:#fff;transform:scale(1.06) rotate(-2deg)}
+.label{background:var(--card);border-radius:24px;padding:26px 20px;box-shadow:0 6px 0 #0003;text-align:center;margin-top:10vh}
+.label h2{font-size:clamp(30px,8.5vw,44px)}
+.shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.slot{aspect-ratio:1;border-radius:9px;border:2px dashed #0003;display:grid;place-items:center;transition:.3s}
+.slot.now{border-color:var(--ink);animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.07)}}
+.slot .cv{width:100%;height:100%}
+.slot.rare .cv{box-shadow:0 0 0 3px var(--acc)}
+.slot.common .cv{transform:scale(.78);opacity:.8}
+.ask h2{font-size:clamp(28px,8vw,42px);margin-bottom:14px}
+.ask input{width:100%;padding:15px 18px;border:0;border-radius:16px;background:var(--card);font-size:18px;box-shadow:0 5px 0 #0003}
+.ask input:focus{outline:3px solid var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.grid button{border:0;background:none;padding:0;text-align:left;cursor:pointer;transition:.12s}
+.grid button:hover .cv,.grid button:focus-visible .cv{transform:rotate(-2deg) scale(1.04)}
+.grid .cv{width:100%;height:auto;aspect-ratio:1;transition:.15s}
+.grid b{display:block;font-size:13px;line-height:1.15;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.grid span{display:block;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid .free .cv{background:repeating-linear-gradient(45deg,#0001 0 8px,transparent 8px 16px);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+</style>
+
+<style>
+.reveal{position:fixed;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:16px;cursor:pointer;animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.reveal .big{width:min(210px,52vw);height:min(210px,52vw);border-radius:18px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.num{font-family:"Archivo Black",sans-serif;font-size:clamp(52px,16vw,84px);line-height:.9}
+.num.solo{color:var(--acc)}
+.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;width:min(300px,80vw)}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--soft);transition:background .2s}
+.dots i.on{background:var(--ink)}
+.dots i.me{background:var(--acc);box-shadow:0 0 0 2px #fff}
+.who{display:flex;align-items:center;gap:10px;animation:pop .5s .5s cubic-bezier(.2,1.6,.4,1) both}
+.who svg{width:54px;height:54px;flex:none}
+.fan{display:flex}
+.fan .cv{width:58px;height:58px;margin-left:-14px;border:2px solid #fff}
+.fan .cv:first-child{margin-left:0;transform:rotate(-8deg)}.fan .cv:last-child{transform:rotate(8deg)}
+.fly{position:fixed;z-index:6;transition:all .55s cubic-bezier(.5,0,.2,1);border-radius:18px;pointer-events:none}
+.end h2{font-size:clamp(22px,6vw,30px)}
+.strike{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--acc)}
+.rowc{display:flex;gap:6px;align-items:flex-end;justify-content:center;margin:12px 0}
+.rowc .cv{border-radius:8px}
+.rowc .cv.match{box-shadow:0 0 0 3px var(--acc)}
+.vs{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.vs svg{width:46px;height:46px}
+.meter{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#0002,var(--acc));margin:22px 4px 8px}
+.meter i{position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:var(--ink);border:3px solid #fff;transform:translate(-50%,-50%);transition:left 1.2s cubic-bezier(.2,1,.3,1)}
+.ends{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.55}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+#msg{text-align:center;font-weight:700;margin-top:10px;font-size:20px;letter-spacing:2px}
+</style>
+
+<script>
+{
+/* ---------- fallback catalog + crowd numbers (imaginary crowd of 1000) ---------- */
+const SONGS=[['Blinding Lights','The Weeknd',180],['Bohemian Rhapsody','Queen',150],['Mr. Brightside','The Killers',120],['Do I Wanna Know?','Arctic Monkeys',110],['Billie Jean','Michael Jackson',95],['Smells Like Teen Spirit','Nirvana',90],['Creep','Radiohead',85],['Lose Yourself','Eminem',80],['bad guy','Billie Eilish',70],['Dancing Queen','ABBA',70],['Africa','Toto',65],['Hey Ya!','OutKast',60],['Rolling in the Deep','Adele',60],['505','Arctic Monkeys',60],['The Less I Know the Better','Tame Impala',60],['Get Lucky','Daft Punk',55],['The Night We Met','Lord Huron',55],['Feel Good Inc.','Gorillaz',55],['Nights','Frank Ocean',50],['Heroes','David Bowie',50],['Seven Nation Army','The White Stripes',50],['Dreams','Fleetwood Mac',50],['Kill Bill','SZA',50],['HUMBLE.','Kendrick Lamar',45],['Running Up That Hill','Kate Bush',45],['Pink + White','Frank Ocean',45],['Video Games','Lana Del Rey',40],['Jolene','Dolly Parton',35],['Love Will Tear Us Apart','Joy Division',30],['Skinny Love','Bon Iver',30],['Hurt','Johnny Cash',30],['Just Like Heaven','The Cure',30],['Feeling Good','Nina Simone',25],['This Must Be the Place','Talking Heads',25],['Washing Machine Heart','Mitski',25],['No Ordinary Love','Sade',25],['Teardrop','Massive Attack',20],['Everything In Its Right Place','Radiohead',20],['Malamente','Rosalía',20],['Avril 14th','Aphex Twin',15],['Pink Moon','Nick Drake',15],['Roads','Portishead',12],['Jóga','Björk',12],['Archangel','Burial',10],['Heaven or Las Vegas','Cocteau Twins',10],['Touch','Daft Punk',9],['Computer Love','Kraftwerk',8],['Balkan','Azra',7],['Roygbiv','Boards of Canada',6],['Ena','Haustor',5],['Kuća pored mora','Arsen Dedić',5]];
+const FILMS=[['Interstellar','2014',210],['The Shawshank Redemption','1994',150],['Inception','2010',110],['Forrest Gump','1994',90],['The Dark Knight','2008',80],['Pulp Fiction','1994',70],['Shrek','2001',70],['Fight Club','1999',65],['Titanic','1997',60],['The Godfather','1972',55],['The Matrix','1999',50],['Spirited Away','2001',45],['Toy Story','1995',45],['La La Land','2016',40],['Parasite','2019',40],['Whiplash','2014',40],['Up','2009',40],['Eternal Sunshine of the Spotless Mind','2004',35],['The Truman Show','1998',35],['Ratatouille','2007',35],['Amélie','2001',30],['Mamma Mia!','2008',30],['Everything Everywhere All at Once','2022',30],['The Grand Budapest Hotel','2014',30],['Coco','2017',30],['Lost in Translation','2003',25],['Blade Runner 2049','2017',25],['Goodfellas','1990',25],['Paddington 2','2017',20],['Before Sunrise','1995',18],['Groundhog Day','1993',18],['Princess Mononoke','1997',18],['Oldboy','2003',15],['Past Lives','2023',15],['Aftersun','2022',12],['Moonlight','2016',12],['In the Mood for Love','2000',10],['Mulholland Drive','2001',10],['Portrait of a Lady on Fire','2019',10],['Chungking Express','1994',8],['Perfect Days','2023',8],['Paris, Texas','1984',7],['Stalker','1979',6],['My Dinner with Andre','1981',3]];
+const CAT=[...SONGS.map(s=>({kind:'song',t:s[0],by:s[1],pop:s[2]})),...FILMS.map(f=>({kind:'film',t:f[0],by:f[1],pop:f[2]}))];
+const PROMPTS=[{k:'song',t:'Song for the walk home at 3am'},{k:'film',t:"Film you'd show a stranger"},{k:'song',t:'Song that wins any argument'},{k:'film',t:"Film you've seen way too often"},{k:'song',t:'Song that is secretly about you'},{k:'film',t:'Film that ruined you a little'}];
+const DUELS=[['Night','Morning'],['Headphones','Speakers'],['Rewatch','Something new']];
+const LABELS={'000':'Certified 3am Rewatcher','001':'Night Owl With a Watchlist','010':'Kitchen Speaker Philosopher','011':'Party Starter Who Leaves Early','100':'Morning Person, Old Favourites','101':'Sunrise Explorer','110':'Breakfast DJ','111':'Main Character Before Noon'};
+/* simulated strangers until real players exist */
+const STR=[['Roads','Paris, Texas','Washing Machine Heart','Amélie','Pink Moon','Aftersun'],['Up','The Night We Met','Coco','Skinny Love','Past Lives','Video Games'],['Get Lucky','Feel Good Inc.','Pulp Fiction','HUMBLE.','Whiplash','Touch'],['Paddington 2','Shrek','Hey Ya!','Groundhog Day','Africa','Toy Story'],['Creep','Interstellar','Smells Like Teen Spirit','Fight Club','Everything In Its Right Place','The Matrix'],['Avril 14th','Spirited Away','Archangel','Princess Mononoke','Roygbiv','Perfect Days'],['Mamma Mia!','Dancing Queen','The Grand Budapest Hotel','Jolene','Before Sunrise','Dreams'],['Kuća pored mora','Balkan','Ena','Heroes','Goodfellas','Stalker'],['My Dinner with Andre','Computer Love','Heaven or Las Vegas','In the Mood for Love','Jóga','Lost in Translation'],['Mr. Brightside','Blinding Lights','The Dark Knight','Seven Nation Army','Inception','Lose Yourself'],['Pink + White','Nights','Chungking Express','No Ordinary Love','Moonlight','Kill Bill'],['Mulholland Drive','Eternal Sunshine of the Spotless Mind','Teardrop','Blade Runner 2049','Running Up That Hill','Oldboy']];
+
+/* ---------- helpers ---------- */
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*?\)|\[.*?\]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const hash=s=>{let h=5;for(const c of String(s))h=(h*33+c.charCodeAt(0))>>>0;return h};
+const catFind=t=>CAT.find(c=>fold(c.t)===fold(t));
+const ART={};
+function cover(it,px){
+  const h=hash(it.t+it.by),hue=h%360,art=it.art||ART[fold(it.t)];
+  const sz=px?`width:${px}px;height:${px}px;`:'';
+  return `<div class="cv" style="${sz}--fs:${Math.max(9,(px||100)*.13)}px;background:linear-gradient(${h%180}deg,hsl(${hue} 80% 52%),hsl(${(hue+50)%360} 85% 35%))" aria-hidden="true">${art?`<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<div class="t">${esc(it.t)}</div>`}</div>`;
+}
+function face(seed){const h=hash(seed)%360;return `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="hsl(${h} 70% 55%)"/><circle cx="30" cy="24" r="10" fill="#fff"/><path d="M12 52c3-11 11-15 18-15s15 4 18 15" fill="#fff"/></svg>`}
+function crowd(it,pi){const c=catFind(it.t);if(c)return Math.max(1,Math.round(c.pop*(.7+(hash(it.t+pi)%60)/100)));if(it.custom)return 0;const h=hash(fold(it.t)+pi);return h%10<3?0:1+h%40}
+
+/* live search: Apple iTunes Search API via JSONP (no key). Falls back to the catalog when blocked. */
+let live=true,jn=0;
+function jsonp(url){return new Promise((ok,no)=>{const cb='__ul'+(++jn),s=document.createElement('script');const end=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{end();no()},4000);window[cb]=d=>{end();ok(d)};s.onerror=()=>{end();no()};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
+async function itunes(q,kind,limit){
+  if(!live)return null;
+  const u=`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&limit=${limit}&`+(kind==='song'?'media=music&entity=song':'media=movie&entity=movie');
+  try{const d=await jsonp(u);return d.results.map(r=>({kind,t:r.trackName,by:kind==='song'?r.artistName:(r.releaseDate||'').slice(0,4),art:(r.artworkUrl100||'').replace('100x100','400x400')}))}
+  catch(e){live=false;return null}
+}
+async function artFor(t){
+  const k=fold(t);if(k in ART)return;ART[k]=null;
+  const c=catFind(t);const r=await itunes(c.t+' '+(c.kind==='song'?c.by:''),c.kind,1);
+  if(r&&r[0]&&r[0].art)ART[k]=r[0].art;
+}
+
+/* ---------- state ---------- */
+let S,qid=0,deb=null,results=[],busy=false;
+const fresh=()=>({scr:'intro',d:0,duel:'',pi:0,picks:[],q:''});
+
+function shelf(){return `<div class="shelf">${PROMPTS.map((_,i)=>{const p=S.picks[i];return `<div class="slot ${p?(p.n<15?'rare':p.n>=100?'common':''):i===S.pi?'now':''}" id="slot${i}">${p?cover(p.item):''}</div>`}).join('')}</div>`}
+function render(){
+  if(S.scr==='intro')app.innerHTML=`<div class="hero pop"><h1>Jinx</h1><button class="go" data-a="start">Play</button></div>`;
+  else if(S.scr==='duel'){const d=DUELS[S.d];app.innerHTML=`<div class="duel pop"><div class="pair">${d.map((x,i)=>`<button data-a="duel" data-i="${i}">${esc(x)}</button>`).join('')}</div></div>`}
+  else if(S.scr==='label')app.innerHTML=`<div class="label pop"><h2>${esc(LABELS[S.duel])}</h2></div><div class="btns"><button class="go" data-a="begin">Go</button></div>`;
+  else if(S.scr==='ask'){
+    const p=PROMPTS[S.pi];
+    app.innerHTML=`${shelf()}<div class="ask pop"><h2>${esc(p.t)}</h2><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a ${p.k}…" aria-label="Search ${p.k}s"><div class="grid" id="grid"></div></div>`;
+    const i=document.getElementById('q');i.value=S.q;i.focus({preventScroll:true});search();
+  }
+  else if(S.scr==='end')end();
+}
+function drawGrid(){
+  const g=document.getElementById('grid');if(!g)return;
+  const q=S.q.trim();
+  g.innerHTML=results.slice(0,q?8:6).map((c,i)=>`<button data-a="pick" data-i="${i}">${cover(c)}<b>${esc(c.t)}</b><span>${esc(c.by)}</span></button>`).join('')+
+   (q.length>1?`<button class="free" data-a="custom">${cover({t:q,by:'',kind:''})}<b>${esc(q)}</b><span>use what I typed</span></button>`:'');
+}
+function localMatches(q,k){
+  const used=new Set(S.picks.map(p=>fold(p.item.t)));
+  let it=CAT.filter(c=>c.kind===k&&!used.has(fold(c.t)));
+  const f=fold(q);
+  if(f)it=it.filter(c=>{const s=fold(c.t+' '+c.by);return f.split(' ').every(w=>s.includes(w))});
+  else it=it.sort((a,b)=>hash(a.t+S.pi)%97-hash(b.t+S.pi)%97);
+  return it.slice(0,8);
+}
+function search(){
+  const k=PROMPTS[S.pi].k,q=S.q.trim(),id=++qid;
+  results=localMatches(q,k);drawGrid();
+  if(!q){results.forEach(r=>artFor(r.t).then(()=>{if(id===qid)drawGrid()}));return}
+  clearTimeout(deb);
+  deb=setTimeout(async()=>{
+    const r=await itunes(q,k,8);if(!r||id!==qid)return;
+    const seen=new Set();results=[...r,...results].filter(x=>{const f=fold(x.t)+'|'+fold(x.by);if(seen.has(f)||!x.t)return false;seen.add(f);return true});
+    drawGrid();
+  },280);
+}
+
+/* the reveal: cover, number, dots, maybe a stranger. Then it flies to the shelf and the next prompt starts. */
+function reveal(it){
+  if(busy)return;busy=true;
+  const n=crowd(it,S.pi);S.picks.push({item:it,n});
+  const match=n<60?STR.find(s=>s.some(t=>fold(t)===fold(it.t))):null;
+  const on=n===0?0:Math.min(99,Math.max(1,Math.round(n/10)));
+  const ov=document.createElement('div');ov.className='reveal';ov.setAttribute('role','status');
+  ov.innerHTML=`<div class="big-wrap">${cover(it).replace('class="cv"','class="cv big"')}</div>
+   <div class="num ${n===0?'solo':''}" id="num" aria-label="${n} others picked this">0</div>
+   <div class="dots">${[...Array(100)].map((_,i)=>`<i class="${i===0?'me':''}"></i>`).join('')}</div>
+   ${match?`<div class="who">${face(match.join())}<div class="fan">${match.filter(t=>fold(t)!==fold(it.t)).slice(0,3).map(t=>cover(catFind(t),58)).join('')}</div></div>`:''}`;
+  document.body.appendChild(ov);
+  if(match)match.forEach(t=>artFor(t));
+  const dots=ov.querySelectorAll('.dots i'),num=ov.querySelector('#num'),t0=performance.now(),dur=900;
+  (function tick(t){const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;num.textContent=n===0?(k<1?'0':'1'):Math.round(n*e);
+    const lit=Math.round(on*e);dots.forEach((d,i)=>{if(i>0)d.classList.toggle('on',i<=lit)});
+    if(k<1)requestAnimationFrame(tick)})(t0);
+  let gone=false;
+  const finish=()=>{if(gone)return;gone=true;clearTimeout(auto);
+    const big=ov.querySelector('.big'),slot=document.getElementById('slot'+S.pi);
+    if(big&&slot){const a=big.getBoundingClientRect(),b=slot.getBoundingClientRect(),f=big.cloneNode(true);f.className='cv fly';
+      Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(f);
+      ov.style.transition='opacity .3s';ov.style.opacity='0';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>Object.assign(f.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',borderRadius:'9px'})));
+      setTimeout(()=>{f.remove();ov.remove();next()},560)}
+    else{ov.remove();next()}};
+  const auto=setTimeout(finish,match?3200:2300);
+  ov.addEventListener('click',finish);
+}
+function next(){busy=false;S.q='';if(++S.pi<PROMPTS.length){S.scr='ask'}else S.scr='end';render()}
+
+function end(){
+  const titles=S.picks.map(p=>fold(p.item.t));
+  let best=STR[0],bn=-1;STR.forEach(s=>{const k=s.filter(t=>titles.includes(fold(t))).length;if(k>bn){bn=k;best=s}});
+  const shared=new Set(best.filter(t=>titles.includes(fold(t))).map(fold));
+  const avg=S.picks.reduce((a,p)=>a+p.n,0)/S.picks.length,rare=Math.max(4,Math.min(96,Math.round(100-avg/1.9)));
+  const sz=n=>n<15?64:n<60?52:42;
+  app.innerHTML=`<div class="end pop"><h2 class="strike" style="text-align:center;margin-top:10px">${esc(LABELS[S.duel])}</h2>
+   <div class="rowc">${S.picks.map(p=>`<div>${cover(p.item,sz(p.n)).replace('class="cv"',`class="cv${shared.has(fold(p.item.t))?' match':''}"`)}</div>`).join('')}</div>
+   <div class="vs">${face('you')}<span style="font-family:'Archivo Black';font-size:22px">${bn>0?'='.repeat(bn):'≠'}</span>${face(best.join())}</div>
+   <div class="rowc" id="theirs">${best.map(t=>cover(catFind(t),46).replace('class="cv"',`class="cv${shared.has(fold(t))?' match':''}"`)).join('')}</div>
+   <div class="meter" aria-label="Your picks were rarer than ${rare} percent of players"><i id="mk" style="left:0%"></i></div><div class="ends"><span>everyone</span><span>only you</span></div>
+   <div class="btns"><button class="go" data-a="share">Share</button><button class="go alt" data-a="again">Again</button></div><div id="msg"></div></div>`;
+  setTimeout(()=>{const m=document.getElementById('mk');if(m)m.style.left=rare+'%'},120);
+  Promise.all(best.map(t=>artFor(t))).then(()=>{const th=document.getElementById('theirs');if(th)th.innerHTML=best.map(t=>cover(catFind(t),46).replace('class="cv"',`class="cv${shared.has(fold(t))?' match':''}"`)).join('')});
+}
+
+/* ---------- input ---------- */
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;search()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter'){e.preventDefault();document.querySelector('#grid button')?.click()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='start'){S.scr='duel';S.d=0;S.duel='';render()}
+  else if(a==='duel'){b.classList.add('picked');S.duel+=b.dataset.i;setTimeout(()=>{if(++S.d<DUELS.length)render();else{S.scr='label';render()}},240)}
+  else if(a==='begin'){S.scr='ask';S.pi=0;S.picks=[];S.q='';render()}
+  else if(a==='pick')reveal(results[+b.dataset.i]);
+  else if(a==='custom')reveal({t:S.q.trim(),by:'',kind:PROMPTS[S.pi].k,custom:true});
+  else if(a==='again'){S=fresh();render()}
+  else if(a==='share'){
+    const line='JINX '+S.picks.map(p=>p.n===0?'◆':p.n<15?'●':p.n<60?'◐':'○').join('');
+    const m=document.getElementById('msg');m.textContent=line;
+    navigator.clipboard?.writeText(line+' '+location.href).catch(()=>{});
+  }
+});
+
+/* boot, keeping progress across reloads */
+const start=d=>{S=d&&d.scr?d:fresh();if(S.scr==='ask'&&S.picks.length!==S.pi)S.pi=S.picks.length;render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
